@@ -421,9 +421,27 @@ export type EncryptedContentItem = BaseContentItem & {
 
 export type ContentItem = EncryptedContentItem | UnencryptedContentItem;
 
+export type NoteVersionPayload = {
+  title: string;
+  data: NoteContent<boolean>["data"];
+  type: ContentType;
+  attachments: string[];
+};
+
+export type NoteVersion = NoteVersionPayload & {
+  id: string;
+  noteId: string;
+  parentVersionId: string | null;
+  dateCreated: number;
+  contentHash: string;
+};
+
 export interface HistorySession extends BaseItem<"session"> {
   sessionContentId: string;
   noteId: string;
+  parentVersionId?: string;
+  contentHash?: string;
+  attachmentHashes?: string;
   localOnly: boolean;
   locked?: boolean;
 

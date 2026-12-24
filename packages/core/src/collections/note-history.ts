@@ -20,8 +20,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import Database from "../api/index.js";
 import { isCipher } from "../utils/crypto.js";
 import { FilteredSelector, SQLCollection } from "../database/sql-collection.js";
-import { HistorySession, isDeleted, Note, NoteContent } from "../types.js";
-import { makeSessionContentId } from "../utils/id.js";
+import {
+  HistorySession, isDeleted, Note, NoteContent, NoteVersion, NoteVersionPayload
+} from "../types.js";
+import { getId, makeSessionContentId } from "../utils/id.js";
 import { logger } from "../logger.js";
 import { sql } from "@streetwriters/kysely";
 import { ICollection } from "./collection.js";
@@ -111,6 +113,110 @@ export class NoteHistory implements ICollection {
     return sessionId;
   }
 
+  async hashVersion({ title, type, data, attachments }: NoteVersionPayload) {
+    const hash = this.db.options.hashNoteVersion;
+    if (!hash) throw new Error("Note versioning is not enabled.");
+    return hash(JSON.stringify([title, type, data, attachments]));
+  }
+
+  async currentVersionId(noteId: string): Promise<string | null> {
+    const stored = await this.db.config().getItem(`windnotes.head.${noteId}`);
+    if (typeof stored === "string") return stored;
+    const rows = await this.versionIndex(noteId);
+    const ids = new Set(rows.map((row) => row.id));
+    const parents = new Set(rows.map((row) => row.parentVersionId).filter((id): id is string => !!id && ids.has(id)));
+    return rows.filter((row) => !parents.has(row.id))
+      .sort((a, b) => (b.dateCreated ?? 0) - (a.dateCreated ?? 0) || b.id.localeCompare(a.id))[0]?.id ?? null;
+  }
+
+  async setCurrentVersion(noteId: string, id: string) {
+    await this.db.config().setItem(`windnotes.head.${noteId}`, id);
+  }
+
+  async capture(noteId: string, base?: string | null) {
+    const note = await this.db.notes.note(noteId);
+    if (!note) throw new Error("Cannot version a missing note.");
+    const body = note.contentId
+      ? await this.db.content.collection.get(note.contentId)
+      : undefined;
+    const items = await this.db.attachments.ofNote(noteId, "all").items();
+    const payload: NoteVersionPayload = {
+      title: note.title || "",
+      type: body?.type || "tiptap",
+      data: body?.data ?? "<p></p>",
+      attachments: [...new Set(items.map((item) => item.hash))].sort()
+    };
+    const version: NoteVersion = {
+      ...payload,
+      noteId,
+      id: `${noteId}_${getId()}`,
+      dateCreated: Date.now(),
+      parentVersionId: base === undefined ? await this.currentVersionId(noteId) : base,
+      contentHash: await this.hashVersion(payload)
+    };
+    await this.insertVersion(version);
+    await this.setCurrentVersion(noteId, version.id);
+    return version;
+  }
+
+  // The caller groups this with the note write, or with a verified sync import.
+  async insertVersion(version: NoteVersion) {
+    const sessionContentId = makeSessionContentId(version.id);
+    const locked = isCipher(version.data);
+    await this.db.sql().insertInto("notehistory").values({
+      id: version.id,
+      noteId: version.noteId,
+      sessionContentId,
+      parentVersionId: version.parentVersionId,
+      contentHash: version.contentHash,
+      attachmentHashes: JSON.stringify(version.attachments),
+      dateCreated: version.dateCreated,
+      dateModified: version.dateCreated,
+      type: "session",
+      localOnly: true,
+      locked
+    }).execute();
+    await this.sessionContent.collection.upsert({
+      id: sessionContentId,
+      type: "sessioncontent",
+      contentType: version.type,
+      data: version.data,
+      title: version.title,
+      dateCreated: version.dateCreated,
+      dateModified: version.dateCreated,
+      locked,
+      compressed: false,
+      localOnly: true
+    });
+  }
+
+  async version(id: string): Promise<NoteVersion | undefined> {
+    const row = await this.session(id);
+    if (!row?.contentHash) return;
+    const body = await this.content(id);
+    if (!body || body.data === undefined || !body.type)
+      throw new Error("Stored note version has no content.");
+    return {
+      id,
+      noteId: row.noteId,
+      dateCreated: row.dateCreated,
+      parentVersionId: row.parentVersionId ?? null,
+      contentHash: row.contentHash,
+      title: body.title ?? "",
+      type: body.type,
+      data: body.data,
+      attachments: JSON.parse(row.attachmentHashes ?? "[]")
+    };
+  }
+
+  versionIndex(noteId?: string) {
+    let query = this.db.sql().selectFrom("notehistory")
+      .select(["id", "noteId", "parentVersionId", "dateCreated", "contentHash", "attachmentHashes"])
+      .where("contentHash", "is not", null);
+    if (noteId) query = query.where("noteId", "=", noteId);
+    return query.execute();
+  }
+
   private cleaning?: Promise<void>;
   private lastCleanup = 0;
   /**
@@ -131,7 +237,7 @@ export class NoteHistory implements ICollection {
 
   async cleanup() {
     const limit = await this.db.options.maxNoteVersions();
-    if (!limit) return;
+    if (!limit || this.db.options.hashNoteVersion) return;
 
     await this.db.transaction(async (tx) => {
       const overLimit = sql`(
@@ -167,7 +273,7 @@ export class NoteHistory implements ICollection {
 
   async remove(sessionId: string) {
     const session = await this.collection.get(sessionId);
-    if (!session || isDeleted(session)) return;
+    if (!session || isDeleted(session) || session.contentHash) return;
     await this._remove(session);
   }
 
@@ -176,6 +282,7 @@ export class NoteHistory implements ICollection {
       const deletedIds = await tx
         .sql()
         .deleteFrom("notehistory")
+        .where("contentHash", "is", null)
         .where("noteId", "in", noteIds)
         .returning("sessionContentId as sessionContentId")
         .execute();
@@ -246,9 +353,7 @@ export class NoteHistory implements ICollection {
             }
           : { data: "<p></p>", type: "tiptap" };
 
-      if (content.title) {
-        note.title = content.title;
-      }
+      if (typeof content.title === "string") note.title = content.title;
 
       await this.db.notes.add(note);
     }

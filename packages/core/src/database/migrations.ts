@@ -550,6 +550,15 @@ export class NNMigrationProvider implements MigrationProvider {
           // indexed by older versions must be re-indexed.
           await rebuildSearchIndex(db);
         }
+      },
+      "a-2026-11-26-windnotes": {
+        async up(db) {
+          for (const field of ["parentVersionId", "contentHash", "attachmentHashes"] as const) {
+            await ensureColumn(db, "notehistory", field, async () => {
+              await db.schema.alterTable("notehistory").addColumn(field, "text").execute();
+            });
+          }
+        }
       }
     };
   }

@@ -39,6 +39,7 @@ export type EditorState = {
   overlay?: boolean;
   initialLoadCalled?: boolean;
   editorStateRestored?: boolean;
+  versionHeads?: Record<string, string | null>;
 };
 
 export type Settings = {

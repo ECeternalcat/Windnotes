@@ -90,6 +90,7 @@ import Notifications from "../services/notifications";
 import PremiumService from "../services/premium";
 import SettingsService from "../services/settings";
 import Sync from "../services/sync";
+import { unlockStoredRemoteKey } from "../services/windnotes";
 import { clearAllStores, initAfterSync } from "../stores";
 import { refreshAllStores } from "../stores/create-db-collection-store";
 import { useAttachmentStore } from "../stores/use-attachment-store";
@@ -526,6 +527,9 @@ const initializeDatabase = async (password?: string) => {
     try {
       await setupDatabase(password);
       await db.init();
+      await unlockStoredRemoteKey().catch((error) =>
+        DatabaseLogger.error(error as Error, "Could not open local sync key")
+      );
       Sync.run();
     } catch (e) {
       DatabaseLogger.error(e as Error);

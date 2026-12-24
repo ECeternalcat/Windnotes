@@ -1418,6 +1418,15 @@ export function getSettingsGroups(): SettingSection[] {
       name: strings.backupRestore(),
       sections: [
         {
+          id: "windnotes-remote-sync",
+          type: "screen",
+          name: "Encrypted remote sync",
+          description: "Optional encrypted sync over WebDAV, FTP, SFTP, or FTPS; notes remain available offline.",
+          icon: "sync",
+          component: "windnotes-remote",
+          hideHeader: false
+        },
+        {
           id: "backups",
           type: "screen",
           name: strings.backups(),

@@ -102,6 +102,9 @@ type Options = {
   fs: IFileStorage;
   compressor: () => Promise<ICompressor>;
   maxNoteVersions: () => Promise<number | undefined>;
+  // Opt-in for local-first clients; also supplies the version format's SHA-256.
+  hashNoteVersion?: (payload: string) => Promise<string>;
+  offlineAttachmentKeys?: boolean;
   batchSize: number;
 };
 

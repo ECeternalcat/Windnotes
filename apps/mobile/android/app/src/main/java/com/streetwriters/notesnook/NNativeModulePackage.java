@@ -22,7 +22,9 @@ public class NNativeModulePackage implements ReactPackage {
     public List<NativeModule> createNativeModules(ReactApplicationContext reactContext) {
 
         return Arrays.<NativeModule>asList(
-                new RCTNNativeModule(reactContext)
+                new RCTNNativeModule(reactContext),
+                new WindnotesStorageModule(reactContext),
+                new WindnotesPairingModule(reactContext)
         );
     }
 

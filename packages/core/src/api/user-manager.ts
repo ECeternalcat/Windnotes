@@ -713,6 +713,16 @@ class UserManager {
   }
 
   async getAttachmentsKey() {
+    if (this.db.options.offlineAttachmentKeys && !(await this.getUser())) {
+      return this.db.transaction(async (tx) => {
+        const name = "windnotes.localAttachmentKey";
+        const key = await tx.config().getItem(name) as SerializedKey | undefined;
+        if (key) return key;
+        const generated = await tx.crypto().generateRandomKey();
+        await tx.config().setItem(name, generated);
+        return generated;
+      });
+    }
     return this.getUserKey("attachmentsKey", {
       generateKey: () => this.db.crypto().generateRandomKey(),
       errorContext: "attachments encryption key"

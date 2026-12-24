@@ -78,7 +78,8 @@ export class Notes implements ICollection {
   }
 
   async add(
-    item: Partial<Note & { content: NoteContent<false>; sessionId: string }>
+    item: Partial<Note & { content: NoteContent<false>; sessionId: string }>,
+    versioning: { base?: string | null; importing?: boolean } = {}
   ): Promise<string> {
     if (item.remote)
       throw new Error("Please use db.notes.merge to merge remote notes.");
@@ -122,13 +123,18 @@ export class Notes implements ICollection {
     }
 
     await this.db.transaction(async (tx) => {
+      const versioned = tx.options.hashNoteVersion;
+      const capture = versioned && !versioning.importing &&
+        (!isUpdating || preparedContent || typeof item.title === "string");
+      if (capture && isUpdating && !(await tx.noteHistory.currentVersionId(id)))
+        await tx.noteHistory.capture(id);
       let contentId = item.contentId;
       let dateEdited = preparedContent?.dateEdited || item.dateEdited;
       const headline = preparedContent?.headline ?? item.headline;
       const headlineTitle = preparedContent?.headlineTitle || "";
 
       if (preparedContent) {
-        contentId = await tx.content.addPrepared(preparedContent.content);
+        contentId = await tx.content.addPrepared(preparedContent.content, { partOfNoteSave: !!versioned });
       } else if (contentId && item.localOnly !== undefined) {
         await tx.content.add({
           id: contentId,
@@ -220,7 +226,9 @@ export class Notes implements ICollection {
         });
       }
 
-      if (item.sessionId && typeof item.title === "string") {
+      if (capture) {
+        await tx.noteHistory.capture(id, versioning.base);
+      } else if (!versioned && item.sessionId && typeof item.title === "string") {
         await tx.noteHistory.add(item.sessionId, {
           title: item.title,
           noteId: id

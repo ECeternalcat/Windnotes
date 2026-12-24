@@ -232,6 +232,8 @@ android {
 }
 
 dependencies {
+    implementation 'commons-net:commons-net:3.11.1'
+    implementation 'com.github.mwiede:jsch:0.2.21'
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.0.0")
@@ -245,6 +247,11 @@ dependencies {
     implementation 'com.squareup.okhttp3:logging-interceptor:4.9.2'
     implementation 'com.squareup.okhttp3:okhttp-urlconnection:4.9.2'
     implementation 'com.google.code.gson:gson:2.11.0'
+    // Windnotes QR pairing: libsodium sealed boxes (already shipped via react-native-sodium)
+    // and local QR photo decode without Google Play Services.
+    implementation project(':lazysodium-android')
+    implementation 'net.java.dev.jna:jna:5.17.0@aar'
+    implementation 'com.google.zxing:core:3.5.3'
     
     implementation project(":react-native-config")
 

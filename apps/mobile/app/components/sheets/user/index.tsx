@@ -28,6 +28,7 @@ import { presentSheet, ToastManager } from "../../../services/event-manager";
 import Navigation from "../../../services/navigation";
 import { SyncStatus, useUserStore } from "../../../stores/use-user-store";
 import { getObfuscatedEmail } from "../../../utils/functions";
+import RemoteVaultSettings from "../../../services/windnotes/settings";
 import { AppFontSize, defaultBorderRadius } from "../../../utils/size";
 import { DefaultAppStyles } from "../../../utils/styles";
 import { AuthMode } from "../../auth/common";
@@ -162,16 +163,14 @@ export const UserSheet = () => {
           <Card
             customMessage={{
               visible: true,
-              message: strings.notLoggedIn(),
-              actionText: strings.loginMessageActionText(),
-              icon: "account-outline",
+              message: "Notes are local-only",
+              actionText: "Set up encrypted remote sync",
+              icon: "sync",
               id: "log-in",
               type: "normal",
               onPress: () => {
                 ref.current?.hide();
-                Navigation.navigate("Auth", {
-                  mode: AuthMode.login
-                });
+                presentSheet({ component: (sheetRef) => <RemoteVaultSettings /> });
               }
             }}
           />

@@ -323,6 +323,16 @@ export const useEditor = (
         }
         const locked = note && (await db.vaults.itemExists(note));
 
+        if (note && data && id) {
+          const currentHead = await db.noteHistory.currentVersionId(id);
+          const knownHeads = state.current.versionHeads || {};
+          if (currentHead && currentHead !== knownHeads[id]) {
+            state.current.versionHeads = { ...knownHeads, [id]: currentHead };
+            currentSessionHistoryId = editorSessionHistory.newSession(id);
+            eSendEvent(eShowMergeDialog, note);
+            return;
+          }
+        }
         if (note?.conflicted) {
           eSendEvent(eShowMergeDialog, note);
           return;
@@ -383,6 +393,10 @@ export const useEditor = (
           const oldNote = currentNotes.current[id];
           if (id) {
             currentNotes.current[id] = await db.notes?.note(id);
+            state.current.versionHeads = {
+              ...state.current.versionHeads,
+              [id]: await db.noteHistory.currentVersionId(id)
+            };
           }
 
           if (!note && id) {
@@ -743,6 +757,10 @@ export const useEditor = (
 
           lastContentChangeTime.current[item.id] = item.dateEdited;
           currentNotes.current[item.id] = item;
+          state.current.versionHeads = {
+            ...state.current.versionHeads,
+            [item.id]: await db.noteHistory.currentVersionId(item.id)
+          };
 
           editorSessionHistory.newSession(item.id);
           saveCount.current[tabId] = 0;

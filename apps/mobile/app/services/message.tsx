@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import React from "react";
 import { strings } from "@notesnook/intl";
 import { Platform } from "react-native";
-import { AuthMode } from "../components/auth/common";
 import { verifyUser } from "../screens/settings/functions";
 import {
   Message,
@@ -36,6 +35,7 @@ import { GithubVersionInfo } from "../utils/github-version";
 import { CheckVersionResponse } from "react-native-check-version";
 import { db } from "../common/database";
 import { Walkthrough } from "../components/walkthroughs";
+import { isRemoteUnlocked } from "./windnotes/sync";
 
 let isCheckingEmail = false;
 
@@ -82,15 +82,13 @@ const APP_MESSAGE_BUILDERS: Record<
   }),
   "log-in": () => ({
     visible: true,
-    message: strings.loginMessage(),
-    actionText: strings.loginMessageActionText(),
+    message: isRemoteUnlocked() ? "Remote vault is not connected" : "Notes are local-only",
+    actionText: isRemoteUnlocked() ? "Open remote sync settings" : "Set up encrypted remote sync",
     onPress: () => {
-      Navigation.navigate("Auth", {
-        mode: AuthMode.login
-      });
+      Navigation.navigate("Settings");
     },
     data: {},
-    icon: "account-outline",
+    icon: "sync",
     type: "normal",
     id: "log-in"
   }),

@@ -25,6 +25,8 @@ import {
   SqliteQueryCompiler
 } from "@streetwriters/kysely";
 import { Platform } from "react-native";
+import { sha256 } from "@noble/hashes/sha256";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils";
 import * as Gzip from "react-native-gzip";
 import EventSource from "../../utils/sse/even-source-ios";
 import AndroidEventSource from "../../utils/sse/event-source";
@@ -90,7 +92,12 @@ export async function setupDatabase(password?: string) {
     maxNoteVersions: async () => {
       const limit = await getFeatureLimit(getFeature("maxNoteVersions"));
       return typeof limit.caption === "number" ? limit.caption : undefined;
-    }
+    },
+    offlineAttachmentKeys: Platform.OS === "android",
+    hashNoteVersion:
+      Platform.OS === "android"
+        ? async (payload) => bytesToHex(sha256(utf8ToBytes(payload)))
+        : undefined
   });
 }
 

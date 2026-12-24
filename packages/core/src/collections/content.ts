@@ -127,7 +127,10 @@ export class Content implements ICollection {
   /**
    * Writes content that went through `prepare`. It only uses the database.
    */
-  async addPrepared(prepared: PreparedContent) {
+  async addPrepared(
+    prepared: PreparedContent,
+    options: { partOfNoteSave?: boolean } = {}
+  ) {
     const content = { ...prepared.content };
 
     if (content.noteId && !content.id) {
@@ -175,7 +178,7 @@ export class Content implements ICollection {
         ...contentData
       });
 
-      if (content.sessionId && contentData && content.type && content.noteId) {
+      if (!options.partOfNoteSave && content.sessionId && contentData && content.type && content.noteId) {
         await this.db.noteHistory.add(content.sessionId, {
           noteId: content.noteId,
           type: content.type,
@@ -209,7 +212,7 @@ export class Content implements ICollection {
 
       await this.collection.upsert(contentItem);
 
-      if (content.sessionId)
+      if (!options.partOfNoteSave && content.sessionId)
         await this.db.noteHistory.add(content.sessionId, contentItem);
     } else return;
 
