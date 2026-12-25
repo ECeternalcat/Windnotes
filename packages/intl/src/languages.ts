@@ -34,7 +34,10 @@ export const AVAILABLE_LANGUAGES: Language[] = [
   { code: "pt-BR", label: "Portuguese (Brazil)", nativeLabel: "Português (Brasil)" },
   { code: "ru", label: "Russian", nativeLabel: "Русский" },
   { code: "tr", label: "Turkish", nativeLabel: "Türkçe" },
-  { code: "uk", label: "Ukrainian", nativeLabel: "Українська" }
+  { code: "uk", label: "Ukrainian", nativeLabel: "Українська" },
+  { code: "zh-Hant", label: "Chinese (Traditional)", nativeLabel: "繁體中文" },
+  { code: "zh-Hans", label: "Chinese (Simplified)", nativeLabel: "简体中文" },
+  { code: "ja", label: "Japanese", nativeLabel: "日本語" }
 ];
 
 /**
@@ -52,6 +55,12 @@ export function getSupportedLocale(locale?: string): string {
 
   const normalized = locale.replace(/_/g, "-").toLowerCase();
   const base = normalized.split("-")[0];
+  if (base === "zh") {
+    if (/zh-hans(?:-|$)/.test(normalized)) return "zh-Hans";
+    if (/zh-hant(?:-|$)/.test(normalized)) return "zh-Hant";
+    if (/zh-(tw|hk|mo)(?:-|$)/.test(normalized)) return "zh-Hant";
+    return "zh-Hans";
+  }
 
   const exact = AVAILABLE_LANGUAGES.find(
     (l) => l.code.toLowerCase() === normalized

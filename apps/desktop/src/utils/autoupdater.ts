@@ -24,10 +24,10 @@ async function configureAutoUpdater() {
   const releaseTrack =
     config.releaseTrack === "stable" ? "latest" : config.releaseTrack;
   autoUpdater.setFeedURL({
-    provider: "generic",
-    url: `https://notesnook.com/api/v1/releases/${process.platform}/${releaseTrack}`,
-    useMultipleRangeRequest: false,
-    channel: releaseTrack
+    provider: "github",
+    owner: "ECeternalcat",
+    repo: "Windnotes",
+    releaseType: releaseTrack === "latest" ? "release" : "prerelease"
   });
 
   autoUpdater.autoDownload = config.automaticUpdates;

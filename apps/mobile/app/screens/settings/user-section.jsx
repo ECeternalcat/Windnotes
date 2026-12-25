@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { formatBytes } from "@notesnook/common";
+import { formatBytes, isWindnotesLocalEdition } from "@notesnook/common";
 import { SubscriptionPlan, SubscriptionProvider } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -358,13 +358,12 @@ const SettingsUserSection = ({ item }) => {
                   </Paragraph>
                 </TouchableOpacity>
 
-                {((user.subscription?.provider ===
-                  SubscriptionProvider.PADDLE ||
-                  user.subscription?.provider ===
-                    SubscriptionProvider.STREETWRITERS ||
+                {isWindnotesLocalEdition() ||
+                (((user.subscription?.provider === SubscriptionProvider.PADDLE ||
+                  user.subscription?.provider === SubscriptionProvider.STREETWRITERS ||
                   !isCurrentPlatform) &&
                   PremiumService.get()) ||
-                SettingsService.getProperty("serverUrls") ? null : (
+                  SettingsService.getProperty("serverUrls")) ? null : (
                   <Button
                     title={
                       user.subscription?.plan !== SubscriptionPlan.FREE

@@ -80,7 +80,12 @@ describe("Locale Detection & Resolution", () => {
       ["en-CA", "en"],
       ["pt-BR", "pt-BR"],
       ["pt-PT", "pt-BR"],
-      ["pt", "pt-BR"]
+      ["pt", "pt-BR"],
+      ["ja-JP", "ja"],
+      ["zh-CN", "zh-Hans"],
+      ["zh-SG", "zh-Hans"],
+      ["zh-TW", "zh-Hant"],
+      ["zh-Hant-SG", "zh-Hant"]
     ];
 
     regionalCases.forEach(([input, expected]) => {
@@ -92,9 +97,6 @@ describe("Locale Detection & Resolution", () => {
 
   describe("Unsupported and invalid locales safely fall back to 'en'", () => {
     const unsupportedCases = [
-      "ja-JP",
-      "zh-CN",
-      "zh-TW",
       "ar-SA",
       "ur-PK",
       "hi-IN",

@@ -23,6 +23,7 @@ import React from "react";
 import DelayLayout from "../../components/delay-layout";
 import { Header } from "../../components/header";
 import { useNavigationFocus } from "../../hooks/use-navigation-focus";
+import { StackActions } from "@react-navigation/native";
 import useNavigationStore from "../../stores/use-navigation-store";
 import { SectionGroup } from "./section-group";
 import { useSettingsGroups } from "./settings-data";
@@ -33,9 +34,17 @@ import { LegendList } from "@legendapp/list";
 const keyExtractor = (item: SettingSection) => item.id;
 
 const Home = ({
-  navigation
+  navigation,
+  route
 }: NativeStackScreenProps<RouteParams, "SettingsHome">) => {
   const settingsGroups = useSettingsGroups();
+
+  React.useEffect(() => {
+    if (route.params?.initialGroup) {
+      navigation.dispatch(StackActions.push("SettingsGroup", route.params.initialGroup));
+      navigation.setParams({ initialGroup: undefined });
+    }
+  }, [navigation, route.params?.initialGroup]);
 
   useNavigationFocus(navigation, {
     onFocus: () => {

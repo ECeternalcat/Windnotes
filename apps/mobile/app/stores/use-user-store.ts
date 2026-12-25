@@ -25,6 +25,7 @@ import { presentDialog } from "../components/dialog/functions";
 import { strings } from "@notesnook/intl";
 import { eSendEvent } from "../services/event-manager";
 import { eCloseSimpleDialog } from "../utils/events";
+import { isWindnotesLocalEdition } from "../utils/local-edition";
 import Navigation from "../services/navigation";
 
 export enum SyncStatus {
@@ -74,11 +75,19 @@ export const useUserStore = create<UserStore>((set) => ({
             presentDialog({
               title: strings.appLockDisabled(),
               paragraph: feature?.error,
-              positiveText: strings.upgrade(),
-              negativeText: strings.cancel(),
+              positiveText: isWindnotesLocalEdition()
+                ? strings.ok()
+                : strings.upgrade(),
+              negativeText: isWindnotesLocalEdition()
+                ? undefined
+                : strings.cancel(),
               positivePress: async () => {
                 eSendEvent(eCloseSimpleDialog);
-                if (SettingsService.getProperty("serverUrls")) return;
+                if (
+                  isWindnotesLocalEdition() ||
+                  SettingsService.getProperty("serverUrls")
+                )
+                  return;
                 Navigation.navigate("PayWall", {
                   context: "logged-in"
                 });

@@ -293,7 +293,7 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
             <Text
               onPress={() => {
                 Linking.openURL(
-                  "https://github.com/streetwriters/notesnook/issues"
+                  "https://github.com/ECeternalcat/Windnotes/issues"
                 );
               }}
               style={{
@@ -301,7 +301,7 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
                 color: colors.primary.accent
               }}
             >
-              github.com/streetwriters/notesnook.
+              github.com/ECeternalcat/Windnotes.
             </Text>{" "}
             {strings.issueNotice[1]()}{" "}
             <Text

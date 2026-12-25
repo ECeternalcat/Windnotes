@@ -61,6 +61,6 @@ export type SettingsGroup = {
 };
 
 export type RouteParams = {
-  SettingsHome: { [name: string]: string };
+  SettingsHome: { initialGroup?: SettingSection };
   SettingsGroup: SettingSection;
 };

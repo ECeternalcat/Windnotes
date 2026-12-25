@@ -20,11 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import React, { useEffect, useState } from "react";
 import { Linking, View } from "react-native";
 import { ScrollView } from "react-native-actions-sheet";
-import { checkVersion } from "react-native-check-version";
-import Config from "react-native-config";
-import deviceInfoModule from "react-native-device-info";
 import { useThemeColors } from "@notesnook/theme";
-import { STORE_LINK } from "../../../utils/constants";
+import { getGithubVersion, WINDNOTES_RELEASES } from "../../../utils/github-version";
 import { AppFontSize } from "../../../utils/size";
 import { Button } from "../../ui/button";
 import Seperator from "../../ui/seperator";
@@ -45,36 +42,36 @@ export const Update = ({ version: appVersion, fwdRef }) => {
     ? version.notes.replace("Thank you for using Notesnook!", "").split("- ")
     : ["Bug fixes and performance improvements"];
   notes = notes?.map((n) => n.replace(/\n|<br>/g, ""));
-  const isGithubRelease = Config.GITHUB_RELEASE === "true";
-
-  const getSupportedAbi = () => {
-    let abi = deviceInfoModule.supportedAbisSync();
-    let armv8a = abi.find((a) => a === "arm64-v8a");
-    let armv7 = abi.find((a) => a === "armeabi-v7a");
-
-    return armv8a || armv7 || abi[0];
-  };
-
-  const GITHUB_URL =
-    !version || !version.needsUpdate
-      ? null
-      : `https://github.com/streetwriters/notesnook/releases/download/${
-          version.version
-        }-android/notesnook-${getSupportedAbi()}.apk`;
-  const GITHUB_PAGE_URL =
-    !version || !version.needsUpdate
-      ? null
-      : `https://github.com/streetwriters/notesnook/releases/tag/${version.version}-android`;
+  const GITHUB_URL = version?.downloadUrl || WINDNOTES_RELEASES;
+  const GITHUB_PAGE_URL = version?.url || WINDNOTES_RELEASES;
 
   useEffect(() => {
     if (!version) {
       (async () => {
         try {
-          let v = await checkVersion();
-          setVersion(v);
+          const v = await getGithubVersion();
+          setVersion(
+            v || {
+              version: null,
+              releasedAt: "",
+              notes: "",
+              body: "",
+              url: WINDNOTES_RELEASES,
+              lastChecked: new Date().toISOString(),
+              needsUpdate: false,
+              current: appVersion?.current || ""
+            }
+          );
         } catch (e) {
           setVersion({
-            needsUpdate: false
+            version: null,
+            releasedAt: "",
+            notes: "",
+            body: "",
+            url: WINDNOTES_RELEASES,
+            lastChecked: new Date().toISOString(),
+            needsUpdate: false,
+            current: appVersion?.current || ""
           });
         }
       })();
@@ -143,7 +140,7 @@ export const Update = ({ version: appVersion, fwdRef }) => {
               <Paragraph>
                 {strings.versionReleased(
                   version.version,
-                  isGithubRelease ? "github" : "store"
+                  "github"
                 )}
               </Paragraph>
             </View>
@@ -197,10 +194,10 @@ export const Update = ({ version: appVersion, fwdRef }) => {
           <Seperator />
           <Button
             title={
-              isGithubRelease ? strings.downloadUpdate() : strings.update()
+              strings.downloadUpdate()
             }
             onPress={() => {
-              Linking.openURL(isGithubRelease ? GITHUB_URL : STORE_LINK).catch(
+              Linking.openURL(GITHUB_URL).catch(
                 console.log
               );
             }}

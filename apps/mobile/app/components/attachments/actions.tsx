@@ -26,6 +26,8 @@ import { TextInput, View } from "react-native";
 import { ActionSheetRef } from "react-native-actions-sheet";
 import { ScrollView } from "react-native-gesture-handler";
 import { db } from "../../common/database";
+import PremiumService from "../../services/premium";
+import { isWindnotesLocalEdition } from "../../utils/local-edition";
 import filesystem from "../../common/filesystem";
 import downloadAttachment from "../../common/filesystem/download-attachment";
 import { useAttachmentProgress } from "../../hooks/use-attachment-progress";
@@ -37,7 +39,6 @@ import {
   eSendEvent,
   presentSheet
 } from "../../services/event-manager";
-import PremiumService from "../../services/premium";
 import { useAttachmentStore } from "../../stores/use-attachment-store";
 import {
   eCloseAttachmentDialog,
@@ -99,7 +100,7 @@ const Actions = ({
     {
       name: strings.network.reupload(),
       onPress: async () => {
-        if (!PremiumService.get()) {
+        if (!PremiumService.get() && !isWindnotesLocalEdition()) {
           ToastManager.show({
             heading: strings.upgradeToPro(),
             type: "error",

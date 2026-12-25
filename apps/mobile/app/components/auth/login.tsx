@@ -28,6 +28,7 @@ import { eSendEvent, presentSheet } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import PremiumService from "../../services/premium";
 import SettingsService from "../../services/settings";
+import { isWindnotesLocalEdition } from "../../utils/local-edition";
 import Sync from "../../services/sync";
 import { RouteParams } from "../../stores/use-navigation-store";
 import { useUserStore } from "../../stores/use-user-store";
@@ -81,7 +82,11 @@ export const Login = ({
       }
     }, 5000);
 
-    if (!PremiumService.get() && !SettingsService.getProperty("serverUrls")) {
+    if (
+      !isWindnotesLocalEdition() &&
+      !PremiumService.get() &&
+      !SettingsService.getProperty("serverUrls")
+    ) {
       Navigation.navigate("PayWall", {
         context: "signup",
         state: route.params?.state,

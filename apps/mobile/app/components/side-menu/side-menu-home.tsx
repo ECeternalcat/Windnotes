@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import { SubscriptionPlan } from "@notesnook/core";
+import { isWindnotesLocalEdition } from "../../utils/local-edition";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import dayjs from "dayjs";
@@ -136,6 +137,7 @@ export function SideMenuHome() {
             {(subscriptionType === SubscriptionPlan.FREE ||
               !subscriptionType ||
               !user) &&
+            !isWindnotesLocalEdition() &&
             !SettingsService.getProperty("serverUrls") ? (
               <Button
                 title={strings.upgradePlan()}

@@ -32,7 +32,6 @@ import PremiumService from "./premium";
 import SettingsService from "./settings";
 import { Update } from "../components/sheets/update";
 import { GithubVersionInfo } from "../utils/github-version";
-import { CheckVersionResponse } from "react-native-check-version";
 import { db } from "../common/database";
 import { Walkthrough } from "../components/walkthroughs";
 import { isRemoteUnlocked } from "./windnotes/sync";
@@ -82,10 +81,10 @@ const APP_MESSAGE_BUILDERS: Record<
   }),
   "log-in": () => ({
     visible: true,
-    message: isRemoteUnlocked() ? "Remote vault is not connected" : "Notes are local-only",
-    actionText: isRemoteUnlocked() ? "Open remote sync settings" : "Set up encrypted remote sync",
+    message: isRemoteUnlocked() ? "Remote vault is not connected" : strings.notesLocalOnly(),
+    actionText: isRemoteUnlocked() ? strings.openRemoteSyncSettings() : strings.setUpEncryptedRemoteSync(),
     onPress: () => {
-      Navigation.navigate("Settings");
+      Navigation.openRemoteSyncSettings();
     },
     data: {},
     icon: "sync",
@@ -123,7 +122,7 @@ const APP_MESSAGE_BUILDERS: Record<
     id: "confirm-email"
   }),
   "app-update": (data) => {
-    const version = (data as { version?: GithubVersionInfo | CheckVersionResponse } | undefined)?.version;
+    const version = (data as { version?: GithubVersionInfo } | undefined)?.version;
     return {
       visible: true,
       message: strings.newUpdateMessage(),
@@ -188,7 +187,7 @@ export function clearMessage() {
 }
 
 export function setUpdateAvailableMessage(
-  version: GithubVersionInfo | CheckVersionResponse
+  version: GithubVersionInfo
 ) {
   setMessageById("app-update", { version });
 }

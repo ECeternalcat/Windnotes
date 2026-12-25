@@ -50,6 +50,10 @@ import { normalizePathString } from "./utils/resolve-path";
 import { initLocale } from "./utils/locale";
 import { strings } from "@notesnook/intl";
 
+// Windnotes desktop is the local edition. This only relaxes local client
+// commercial limits; it does not grant cloud service authorization.
+globalThis.__WINDNOTES_LOCAL_EDITION__ = true;
+
 const appHostnames = isDevelopment()
   ? ["localhost", "127.0.0.1"]
   : ["app.notesnook.com"];

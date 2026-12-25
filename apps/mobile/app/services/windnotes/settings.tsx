@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
 import { useThemeColors } from "@notesnook/theme";
+import { strings } from "@notesnook/intl";
 import { Button } from "../../components/ui/button";
 import Paragraph from "../../components/ui/typography/paragraph";
 import Heading from "../../components/ui/typography/heading";
@@ -101,7 +102,7 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
       setFingerprint(settings.hostKeyFingerprint ?? "");
       setUnlocked(isRemoteUnlocked());
     }).catch(() => {
-      if (!cancelled) setError("Could not load remote storage settings.");
+      if (!cancelled) setError(strings.remoteStorageLoadFailed());
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
@@ -114,7 +115,7 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
     setBusy(true);
     setError("");
     try { await operation(); }
-    catch (error) { setError(error instanceof Error ? error.message : "Remote storage operation failed."); }
+    catch (error) { setError(error instanceof Error ? error.message : strings.remoteStorageOperationFailed()); }
     finally { pending.current = false; setBusy(false); }
   };
   const clearSetup = () => {
@@ -127,12 +128,12 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
   const markUnlocked = () => {
     clearSetup();
     setUnlocked(true);
-    ToastManager.show({ heading: "Remote vault verified and unlocked", type: "success" });
+    ToastManager.show({ heading: strings.remoteVaultVerified(), type: "success" });
   };
   const sync = () => run(async () => {
     const result = await syncRemote();
     if (result.downloaded) Navigation.queueRoutesForUpdate("Notes");
-    ToastManager.show({ heading: `Uploaded ${result.uploaded}, downloaded ${result.downloaded}, branches ${result.branches.length}`, type: result.branches.length ? "info" : "success" });
+    ToastManager.show({ heading: strings.remoteSyncSummary(result.uploaded, result.downloaded, result.branches.length), type: result.branches.length ? "info" : "success" });
   });
   const connect = () => run(async () => {
     const remote = await probeRemote({ protocol, url, path, username, password, hostKeyFingerprint }, intent);
@@ -182,49 +183,49 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
   const editable = !busy && !loading;
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: "100%", maxWidth: 580, alignSelf: "center", padding: 20, gap: 12 }}>
-      <Heading>Encrypted remote sync</Heading>
+      <Heading>{strings.windnotesRemoteSync()}</Heading>
       {error ? <Paragraph accessibilityLiveRegion="polite">{error}</Paragraph> : null}
       {receiving ? (
         <>
-          <Heading>Pair with an unlocked device</Heading>
-          <Paragraph>On the other device, open Encrypted remote sync and choose Pair a new device. Scan this request and compare the code on both screens.</Paragraph>
+          <Heading>{strings.pairUnlockedDevice()}</Heading>
+          <Paragraph>{strings.pairRequestInstructions()}</Paragraph>
           <View style={{ alignSelf: "center" }}><QRCode value={receiving.qr} size={216} quietZone={12} /></View>
           <Heading>{verificationCode(receiving.session)}</Heading>
-          <Button title="Scan the approved response" type="accent" onPress={receiveResponse} disabled={busy} />
-          <Button title="Cancel pairing" type="plain" onPress={clearPairing} disabled={busy} />
+          <Button title={strings.scanApprovedResponse()} type="accent" onPress={receiveResponse} disabled={busy} />
+          <Button title={strings.cancelPairing()} type="plain" onPress={clearPairing} disabled={busy} />
         </>
       ) : approval ? (
         <>
-          <Heading>Approve a new device?</Heading>
-          <Paragraph>Compare this code with the one displayed on the new device. Approve only if you control that device and the codes match.</Paragraph>
+          <Heading>{strings.approveNewDevice()}</Heading>
+          <Paragraph>{strings.comparePairingCode()}</Paragraph>
           <Heading>{verificationCode(approval)}</Heading>
-          <Button title="Codes match — approve" type="accent" onPress={approve} disabled={busy} />
-          <Button title="Cancel pairing" type="plain" onPress={clearPairing} disabled={busy} />
+          <Button title={strings.pairingCodesMatch()} type="accent" onPress={approve} disabled={busy} />
+          <Button title={strings.cancelPairing()} type="plain" onPress={clearPairing} disabled={busy} />
         </>
       ) : response ? (
         <>
-          <Heading>Scan this response on the new device</Heading>
-          <Paragraph>This code is encrypted for the device you approved. The new device still needs its own storage credentials.</Paragraph>
+          <Heading>{strings.scanResponseOnNewDevice()}</Heading>
+          <Paragraph>{strings.encryptedPairingResponse()}</Paragraph>
           <View style={{ alignSelf: "center" }}><QRCode value={response} size={216} quietZone={12} /></View>
-          <Button title="Done" onPress={clearPairing} />
+          <Button title={strings.done()} onPress={clearPairing} />
         </>
       ) : unlocked ? (
         <>
-          <Paragraph>Your vault is unlocked on this device. Your notes stay available offline.</Paragraph>
-          {isPairingAvailable && <Button title="Pair a new device" onPress={scanRequest} disabled={busy} />}
-          <Button title="Sync now" onPress={sync} disabled={busy} />
-          <Button title="Lock remote vault on this device" onPress={() => run(async () => {
+          <Paragraph>{strings.vaultUnlockedOffline()}</Paragraph>
+          {isPairingAvailable && <Button title={strings.pairNewDevice()} onPress={scanRequest} disabled={busy} />}
+          <Button title={strings.syncNow()} onPress={sync} disabled={busy} />
+          <Button title={strings.lockRemoteVault()} onPress={() => run(async () => {
             await lockRemote();
             setUnlocked(false);
           })} disabled={busy} />
-          {onContinue && <Button title="Open notes" type="accent" onPress={onContinue} disabled={busy} />}
+          {onContinue && <Button title={strings.openNotes()} type="accent" onPress={onContinue} disabled={busy} />}
         </>
       ) : step.kind === "connect" ? (
         <>
-          <Paragraph>Connect to your storage provider. The storage password and the vault passphrase are separate.</Paragraph>
+          <Paragraph>{strings.connectStorageProvider()}</Paragraph>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            <Button title="Create new vault" type={intent === "create" ? "accent" : "secondary"} onPress={() => setIntent("create")} disabled={!editable} />
-            <Button title="Join existing vault" type={intent === "join" ? "accent" : "secondary"} onPress={() => setIntent("join")} disabled={!editable} />
+            <Button title={strings.createNewVault()} type={intent === "create" ? "accent" : "secondary"} onPress={() => setIntent("create")} disabled={!editable} />
+            <Button title={strings.joinExistingVault()} type={intent === "join" ? "accent" : "secondary"} onPress={() => setIntent("join")} disabled={!editable} />
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {protocols.filter(isStorageProtocolAvailable).map((value) => (
@@ -240,32 +241,32 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
             ))}
           </View>
           <Field value={url} onChangeText={setUrl} placeholder={protocol === "webdav" ? "HTTPS WebDAV directory URL" : `${protocol.toUpperCase()} host or directory URL`} editable={editable} />
-          <Field value={path} onChangeText={setPath} placeholder="Remote vault directory" editable={editable} />
-          <Field value={username} onChangeText={setUsername} placeholder="Storage username" editable={editable} />
-          <Field value={password} onChangeText={setPassword} placeholder="Storage password" secureTextEntry editable={editable} />
-          {protocol === "ftps" && <Paragraph>FTPS uses explicit TLS by default. Specify port 990 for implicit TLS.</Paragraph>}
+          <Field value={path} onChangeText={setPath} placeholder={strings.remoteVaultDirectory()} editable={editable} />
+          <Field value={username} onChangeText={setUsername} placeholder={strings.storageUsername()} editable={editable} />
+          <Field value={password} onChangeText={setPassword} placeholder={strings.storagePassword()} secureTextEntry editable={editable} />
+          {protocol === "ftps" && <Paragraph>{strings.ftpTlsNote()}</Paragraph>}
           {protocol === "sftp" && <>
-            <Paragraph>Check the SHA256 host fingerprint with your storage administrator before connecting.</Paragraph>
-            <Field value={hostKeyFingerprint} onChangeText={setFingerprint} placeholder="SSH host fingerprint (SHA256:…)" editable={editable} />
+            <Paragraph>{strings.sftpFingerprintNote()}</Paragraph>
+            <Field value={hostKeyFingerprint} onChangeText={setFingerprint} placeholder={strings.sshHostFingerprint()} editable={editable} />
           </>}
           {protocol === "ftp" && <>
-            <Paragraph>FTP sends your storage username and password without transport encryption. Use SFTP, FTPS, or HTTPS WebDAV if available. Vault files are still encrypted on this device.</Paragraph>
-            {!allowPlainFtp && <Button title="Allow plain FTP for this connection" onPress={() => setAllowPlainFtp(true)} disabled={!editable} />}
+            <Paragraph>{strings.ftpWarning()}</Paragraph>
+            {!allowPlainFtp && <Button title={strings.allowPlainFtp()} onPress={() => setAllowPlainFtp(true)} disabled={!editable} />}
           </>}
-          <Button title={busy ? "Checking…" : intent === "create" ? "Check storage for a new vault" : "Find existing vault"} type="accent" onPress={connect} disabled={!editable || !url.trim() || !username || !password || (protocol === "ftp" && !allowPlainFtp) || (protocol === "sftp" && !hostKeyFingerprint.trim())} />
+          <Button title={busy ? "Checking…" : intent === "create" ? strings.checkNewVaultStorage() : strings.findExistingVault()} type="accent" onPress={connect} disabled={!editable || !url.trim() || !username || !password || (protocol === "ftp" && !allowPlainFtp) || (protocol === "sftp" && !hostKeyFingerprint.trim())} />
         </>
       ) : (
         <>
-          <Heading>{step.kind === "create" ? "Create a remote vault" : step.kind === "confirm" ? "Verify the uploaded key" : "Join the existing vault"}</Heading>
-          <Paragraph>{step.kind === "create" ? "No key file was found. Choose a separate vault passphrase with at least 12 characters. It will not be uploaded." : step.kind === "confirm" ? "The encrypted key file was uploaded. Enter your vault passphrase again to download and unlock the stored key. If you leave now, you can join this vault later." : "Enter the separate vault passphrase you used to create this vault."}</Paragraph>
-          <Field key={step.kind} value={passphrase} onChangeText={setPassphrase} placeholder={step.kind === "confirm" ? "Re-enter vault passphrase" : "Vault passphrase"} secureTextEntry editable={editable} />
-          <Button type="accent" title={step.kind === "create" ? "Create and upload encrypted key" : step.kind === "confirm" ? "Download and verify key" : "Unlock existing vault"} onPress={submitPassphrase} disabled={!editable || passphrase.length < (step.kind === "create" ? 12 : 1)} />
-          {step.kind === "join" && isPairingAvailable && <Button title="Pair from an unlocked device" type="secondary" onPress={requestPairing} disabled={!editable} />}
-          <Button type="plain" title="Change storage connection" onPress={clearSetup} disabled={busy} />
+          <Heading>{step.kind === "create" ? strings.createRemoteVault() : step.kind === "confirm" ? strings.verifyUploadedKey() : strings.joinRemoteVault()}</Heading>
+          <Paragraph>{step.kind === "create" ? strings.noKeyVaultPassphrase() : step.kind === "confirm" ? strings.verifyKeyPassphrase() : strings.joinVaultPassphrase()}</Paragraph>
+          <Field key={step.kind} value={passphrase} onChangeText={setPassphrase} placeholder={step.kind === "confirm" ? strings.reenterVaultPassphrase() : strings.vaultPassphrase()} secureTextEntry editable={editable} />
+          <Button type="accent" title={step.kind === "create" ? strings.createUploadEncryptedKey() : step.kind === "confirm" ? strings.downloadVerifyKey() : strings.unlockExistingVault()} onPress={submitPassphrase} disabled={!editable || passphrase.length < (step.kind === "create" ? 12 : 1)} />
+          {step.kind === "join" && isPairingAvailable && <Button title={strings.pairFromUnlockedDevice()} type="secondary" onPress={requestPairing} disabled={!editable} />}
+          <Button type="plain" title={strings.changeStorageConnection()} onPress={clearSetup} disabled={busy} />
         </>
       )}
-      {!unlocked && onContinue && <Button title="Continue offline" type="secondary" onPress={onContinue} disabled={busy} />}
-      {!unlocked && onBack && <Button title="Back to welcome" type="plain" onPress={onBack} disabled={busy} />}
+      {!unlocked && onContinue && <Button title={strings.continueOffline()} type="secondary" onPress={onContinue} disabled={busy} />}
+      {!unlocked && onBack && <Button title={strings.backToWelcome()} type="plain" onPress={onBack} disabled={busy} />}
     </ScrollView>
   );
 }

@@ -48,7 +48,6 @@ import {
   NativeModules,
   Platform
 } from "react-native";
-import { checkVersion } from "react-native-check-version";
 import Config from "react-native-config";
 import * as RNIap from "react-native-iap";
 import { DatabaseLogger, db, setupDatabase } from "../common/database";
@@ -456,10 +455,7 @@ const checkAppUpdateAvailable = async () => {
     return;
 
   try {
-    const version =
-      Config.GITHUB_RELEASE === "true"
-        ? await getGithubVersion()
-        : await checkVersion();
+    const version = await getGithubVersion();
     if (!version || !version?.needsUpdate) return false;
 
     setUpdateAvailableMessage(version);

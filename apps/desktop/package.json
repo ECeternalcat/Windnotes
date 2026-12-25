@@ -1,6 +1,6 @@
 {
   "name": "@notesnook/desktop",
-  "productName": "Notesnook",
+  "productName": "Windnotes",
   "description": "Your private note taking space",
   "version": "3.4.15",
   "appAppleId": "1544027013",
@@ -34,8 +34,8 @@
       }
     }
   },
-  "homepage": "https://notesnook.com/",
-  "repository": "https://github.com/streetwriters/notesnook",
+  "homepage": "https://github.com/ECeternalcat/Windnotes",
+  "repository": "https://github.com/ECeternalcat/Windnotes",
   "license": "GPL-3.0-or-later",
   "dependencies": {
     "@notesnook/intl": "file:../../packages/intl",

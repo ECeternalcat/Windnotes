@@ -98,7 +98,7 @@ export interface RouteParams extends ParamListBase {
   SettingsGroup: GenericRouteParam;
   FluidPanelsView: { initialPage?: "editor" | "home" };
   AppLock: GenericRouteParam;
-  Settings: GenericRouteParam;
+  Settings: GenericRouteParam & { initialGroup?: import("../screens/settings/types").SettingSection };
   Auth: AuthParams;
   LinkNotebooks: {
     noteIds: string[];

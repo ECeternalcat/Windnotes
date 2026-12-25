@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import React from "react";
 import { FeatureId, FeatureResult } from "@notesnook/common";
+import { isWindnotesLocalEdition } from "../../../utils/local-edition";
 import { SubscriptionPlan, SubscriptionProvider } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -279,6 +280,14 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
 
 PaywallSheet.present = <Tid extends FeatureId>(feature: FeatureResult<Tid>) => {
   if (SettingsService.getProperty("serverUrls")) return;
+  if (isWindnotesLocalEdition()) {
+    ToastManager.show({
+      message: "This feature requires Notesnook cloud service access.",
+      type: "info",
+      context: "local"
+    });
+    return;
+  }
   presentSheet({
     component: <PaywallSheet feature={feature} />
   });

@@ -165,6 +165,18 @@ function popToTop() {
 function openDrawer() {
   fluidTabsRef.current?.openDrawer();
 }
+
+function openRemoteSyncSettings() {
+  navigate("Settings", {
+    initialGroup: {
+      id: "windnotes-remote-sync",
+      type: "screen",
+      name: "Encrypted remote sync",
+      component: "windnotes-remote",
+      hideHeader: false
+    }
+  });
+}
 function closeDrawer() {
   fluidTabsRef.current?.closeDrawer();
 }
@@ -202,6 +214,7 @@ const Navigation = {
   goBack,
   push,
   openDrawer,
+  openRemoteSyncSettings,
   closeDrawer,
   replace,
   popToTop,

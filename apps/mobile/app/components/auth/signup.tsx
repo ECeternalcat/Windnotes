@@ -45,6 +45,7 @@ import { AuthHeader } from "./header";
 import { SignupContext } from "./signup-context";
 import { RouteParams } from "../../stores/use-navigation-store";
 import SettingsService from "../../services/settings";
+import { isWindnotesLocalEdition } from "../../utils/local-edition";
 import AppIcon from "../ui/AppIcon";
 
 const SignupSteps = {
@@ -96,7 +97,10 @@ export const Signup = ({
       setLastSynced(await db.lastSynced());
       clearMessage();
       setEmailVerifyMessage();
-      if (!SettingsService.getProperty("serverUrls")) {
+      if (
+        !isWindnotesLocalEdition() &&
+        !SettingsService.getProperty("serverUrls")
+      ) {
         Navigation.navigate("PayWall", {
           canGoBack: false,
           state: route.params.state,

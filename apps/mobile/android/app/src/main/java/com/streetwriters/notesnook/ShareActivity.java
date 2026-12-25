@@ -33,7 +33,7 @@ public class ShareActivity extends ReactActivity {
 
     @Override
     protected String getMainComponentName() {
-        return "NotesnookShare";
+        return "WindnotesShare";
     }
 
 }

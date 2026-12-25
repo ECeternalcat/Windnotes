@@ -28,6 +28,10 @@ import { BackgroundSync } from "./app/services/background-sync";
 import Notifications from "./app/services/notifications";
 import appJson from "./app.json";
 
+// Windnotes local edition: only client-side commercial limits are relaxed.
+// Cloud authorization and service quotas remain unchanged.
+globalThis.__WINDNOTES_LOCAL_EDITION__ = true;
+
 // This bundle is shared between the app and the iOS share extension (the
 // extension loads the app's main.jsbundle instead of building its own, which
 // saves ~10MB). Everything below module scope therefore runs in BOTH, so
@@ -90,12 +94,12 @@ AppRegistry.registerComponent(
 );
 
 const ShareProvider = () => {
-  let NotesnookShare = require("./app/share/index").default;
+  let WindnotesShare = require("./app/share/index").default;
   return (
     <SafeAreaProvider>
-      <NotesnookShare />
+      <WindnotesShare />
     </SafeAreaProvider>
   );
 };
 
-AppRegistry.registerComponent("NotesnookShare", () => ShareProvider);
+AppRegistry.registerComponent("WindnotesShare", () => ShareProvider);

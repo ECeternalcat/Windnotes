@@ -83,13 +83,13 @@ if (args.run) {
     `yarn electron-builder --dir --${process.arch} --config=electron-builder.config.js`
   );
   if (process.platform === "win32") {
-    await exec(`.\\output\\win-unpacked\\Notesnook.exe`);
+    await exec(`.\\output\\win-unpacked\\Windnotes.exe`);
   } else if (process.platform === "darwin") {
     if (process.arch === "arm64")
-      await exec(`./output/mac-arm64/Notesnook.app/Contents/MacOS/Notesnook`);
-    else await exec(`./output/mac/Notesnook.app/Contents/MacOS/Notesnook`);
+      await exec(`./output/mac-arm64/Windnotes.app/Contents/MacOS/Windnotes`);
+    else await exec(`./output/mac/Windnotes.app/Contents/MacOS/Windnotes`);
   } else {
-    await exec(`./output/linux-unpacked/Notesnook`);
+    await exec(`./output/linux-unpacked/Windnotes`);
   }
 }
 

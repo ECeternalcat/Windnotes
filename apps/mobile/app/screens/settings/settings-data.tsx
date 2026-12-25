@@ -27,7 +27,6 @@ import {
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import notifee from "@notifee/react-native";
-import Clipboard from "@react-native-clipboard/clipboard";
 import dayjs from "dayjs";
 import React from "react";
 import { Appearance, Linking, Platform } from "react-native";
@@ -41,7 +40,6 @@ import { presentDialog } from "../../components/dialog/functions";
 import { AppLockPassword } from "../../components/dialogs/applock-password";
 import { endProgress, startProgress } from "../../components/dialogs/progress";
 import ExportNotesSheet from "../../components/sheets/export-notes";
-import { Issue } from "../../components/sheets/github/issue";
 import { Progress } from "../../components/sheets/progress";
 import { Update } from "../../components/sheets/update";
 import {
@@ -83,8 +81,13 @@ import { useDragState } from "./editor/state";
 import { verifyUser, verifyUserWithApplock } from "./functions";
 import { logoutUser } from "./logout";
 import { SettingSection } from "./types";
+import { isWindnotesLocalEdition } from "../../utils/local-edition";
 import { getTimeLeft } from "./user-section";
 import { useShallow } from "zustand/react/shallow";
+
+const WINDNOTES_GITHUB = "https://github.com/ECeternalcat/Windnotes";
+const WINDNOTES_ISSUES = `${WINDNOTES_GITHUB}/issues`;
+const WINDNOTES_RELEASES = `${WINDNOTES_GITHUB}/releases`;
 
 const formatBackupDate = (date: number) =>
   formatDate(date, {
@@ -380,6 +383,7 @@ export function getSettingsGroups(): SettingSection[] {
               name: strings.twoFactorAuth(),
               description: strings.twoFactorAuthDesc(),
               icon: "two-factor-authentication",
+              hidden: () => isWindnotesLocalEdition(),
               sections: [
                 {
                   id: "enable-2fa",
@@ -447,6 +451,7 @@ export function getSettingsGroups(): SettingSection[] {
               name: strings.subscriptionNotActivated(),
               useHook: () => useUserStore((state) => state.user),
               hidden: (user) =>
+                isWindnotesLocalEdition() ||
                 Platform.OS !== "ios" ||
                 (user as User)?.subscription?.plan !== SubscriptionPlan.FREE,
               modifer: async () => {
@@ -746,7 +751,8 @@ export function getSettingsGroups(): SettingSection[] {
           icon: "circle-outline",
           type: "screen",
           description: strings.notesnookCircleDesc(),
-          component: "notesnook-circle"
+          component: "notesnook-circle",
+          hidden: () => isWindnotesLocalEdition()
         },
         {
           id: "inbox-api",
@@ -754,6 +760,7 @@ export function getSettingsGroups(): SettingSection[] {
           icon: "inbox",
           type: "screen",
           description: strings.inboxAPIDesc(),
+          hidden: () => isWindnotesLocalEdition(),
           sections: [
             {
               id: "toggle-inbox-api",
@@ -1420,7 +1427,7 @@ export function getSettingsGroups(): SettingSection[] {
         {
           id: "windnotes-remote-sync",
           type: "screen",
-          name: "Encrypted remote sync",
+          name: strings.windnotesRemoteSync(),
           description: "Optional encrypted sync over WebDAV, FTP, SFTP, or FTPS; notes remain available offline.",
           icon: "sync",
           component: "windnotes-remote",
@@ -1746,29 +1753,18 @@ export function getSettingsGroups(): SettingSection[] {
           name: strings.reportAnIssue(),
           icon: "bug",
           modifer: () => {
-            presentSheet({
-              //@ts-ignore Migrate to TS
-              component: <Issue />
-            });
+            Linking.openURL(WINDNOTES_ISSUES).catch(() => undefined);
           },
           description: strings.reportAnIssueDesc()
         },
         {
-          id: "email-support",
-          name: strings.emailSupport(),
-          icon: "email",
+          id: "project-support",
+          name: strings.windnotesProjectSupport(),
+          icon: "github",
           modifer: () => {
-            Clipboard.setString("support@streetwriters.co");
-            ToastManager.show({
-              heading: strings.emailCopied(),
-              type: "success",
-              icon: "content-copy"
-            });
-            setTimeout(() => {
-              Linking.openURL("mailto:support@streetwriters.co");
-            }, 1000);
+            Linking.openURL(WINDNOTES_GITHUB).catch(() => undefined);
           },
-          description: strings.emailSupportDesc()
+          description: strings.windnotesProjectSupport()
         },
         {
           id: "docs-link",
@@ -1776,7 +1772,7 @@ export function getSettingsGroups(): SettingSection[] {
           modifer: async () => {
             Linking.openURL("https://notesnook.com/help/");
           },
-          description: strings.documentationDesc(),
+          description: strings.originalNotesnookDocumentation(),
           icon: "file-document"
         },
         {
@@ -1794,58 +1790,6 @@ export function getSettingsGroups(): SettingSection[] {
               component: "debug-logs"
             }
           ]
-        }
-      ]
-    },
-    {
-      id: "community",
-      name: strings.community(),
-      sections: [
-        {
-          id: "join-telegram",
-          name: strings.joinTelegram(),
-          description: strings.joinTelegramDesc(),
-          icon: "sc-telegram",
-          iconFamily: "evilicons",
-          iconSize: 35,
-          modifer: () => {
-            Linking.openURL("https://t.me/notesnook").catch(() => {
-              /* empty */
-            });
-          }
-        },
-        {
-          id: "join-mastodon",
-          name: strings.joinMastodon(),
-          description: strings.joinMastodonDesc(),
-          icon: "mastodon",
-          modifer: () => {
-            Linking.openURL("https://fosstodon.org/@notesnook").catch(
-              console.log
-            );
-          }
-        },
-        {
-          id: "join-twitter",
-          name: strings.followOnX(),
-          description: strings.followOnXDesc(),
-          icon: "twitter",
-          modifer: () => {
-            Linking.openURL("https://twitter.com/notesnook").catch(() => {
-              /* empty */
-            });
-          }
-        },
-        {
-          id: "join-discord",
-          name: strings.joinDiscord(),
-          icon: "discord",
-          modifer: async () => {
-            Linking.openURL("https://discord.gg/zQBK97EE22").catch(() => {
-              /* empty */
-            });
-          },
-          description: strings.joinDiscordDesc()
         }
       ]
     },
@@ -1895,29 +1839,16 @@ export function getSettingsGroups(): SettingSection[] {
       sections: [
         {
           id: "download",
-          name: strings.downloadOnDesktop(),
+          name: strings.windnotesReleases(),
           icon: "monitor",
           modifer: async () => {
             try {
-              await Linking.openURL("https://notesnook.com/downloads");
+              await Linking.openURL(WINDNOTES_RELEASES);
             } catch (e) {
               console.error(e);
             }
           },
-          description: strings.downloadOnDesktopDesc()
-        },
-        {
-          id: "roadmap",
-          name: strings.roadmap(),
-          icon: "chart-timeline",
-          modifer: async () => {
-            try {
-              await Linking.openURL("https://notesnook.com/roadmap/");
-            } catch (e) {
-              console.error(e);
-            }
-          },
-          description: strings.roadmapDesc()
+          description: strings.downloadWindnotesReleases()
         },
         {
           id: "check-for-updates",
@@ -1937,12 +1868,12 @@ export function getSettingsGroups(): SettingSection[] {
           icon: "alpha-v",
           modifer: async () => {
             try {
-              await Linking.openURL("https://notesnook.com");
+              await Linking.openURL(WINDNOTES_GITHUB);
             } catch (e) {
               console.error(e);
             }
           },
-          description: getVersion()
+          description: strings.windnotesAbout(getVersion())
         }
       ]
     }

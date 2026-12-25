@@ -31,7 +31,10 @@ module.exports = {
     "pt-BR",
     "ru",
     "tr",
-    "uk"
+    "uk",
+    "zh-Hant",
+    "zh-Hans",
+    "ja"
   ],
   sourceLocale: "en",
   pseudoLocale: "pseudo-LOCALE",
@@ -46,7 +49,10 @@ module.exports = {
     "pt-BR": "en",
     ru: "en",
     tr: "en",
-    uk: "en"
+    uk: "en",
+    "zh-Hant": "en",
+    "zh-Hans": "en",
+    ja: "en"
   },
   catalogs: [
     {

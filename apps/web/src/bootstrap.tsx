@@ -27,6 +27,13 @@ import {
 import { initializeLogger, logger } from "./utils/logger";
 import { shouldShowWrapped } from "./utils/should-show-wrapped";
 
+// The Electron renderer is a Windnotes local edition. The standalone Web
+// product is not a delivery target; this flag is only used by the desktop
+// renderer while it still shares this source tree.
+if (PLATFORM === "desktop") {
+  globalThis.__WINDNOTES_LOCAL_EDITION__ = true;
+}
+
 type Route<TProps = null> = {
   component: () => Promise<{
     default: TProps extends null

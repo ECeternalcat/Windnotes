@@ -29,12 +29,12 @@ const buildFiles = [
   `!${buildRoot}/build/*.png`
 ];
 
-const productName = process.env.NN_PRODUCT_NAME || "Notesnook";
+const productName = process.env.NN_PRODUCT_NAME || "Windnotes";
 const appId = process.env.NN_APP_ID || "org.streetwriters.notesnook";
 const outputDir = process.env.NN_OUTPUT_DIR || "output";
 const linuxExecutableName = process.env.NN_PRODUCT_NAME
   ? process.env.NN_PRODUCT_NAME.toLowerCase().replace(/\s+/g, "-")
-  : "notesnook";
+  : "windnotes";
 const year = new Date().getFullYear();
 const isBeta = pkg.version.includes("-beta");
 
@@ -45,7 +45,7 @@ module.exports = {
   appId: appId,
   productName: productName,
   copyright: `Copyright © ${year} Streetwriters (Private) Limited`,
-  artifactName: "notesnook_${os}_${arch}.${ext}",
+  artifactName: "windnotes_${os}_${arch}.${ext}",
   generateUpdatesFilesForAllChannels: true,
   asar: true,
   asarUnpack: [
@@ -134,7 +134,7 @@ module.exports = {
       }
     ],
     icon: "assets/icons/app.icns",
-    title: "Install Notesnook"
+    title: "Install Windnotes"
   },
   mas: {
     entitlements: "assets/entitlements.mas.plist",
@@ -161,7 +161,7 @@ module.exports = {
     icon: "assets/icons/app.ico"
   },
   portable: {
-    artifactName: "notesnook_${os}_${arch}_portable.${ext}"
+    artifactName: "windnotes_${os}_${arch}_portable.${ext}"
   },
   nsis: {
     oneClick: true,
@@ -241,8 +241,8 @@ module.exports = {
   publish: [
     {
       provider: "github",
-      repo: "notesnook",
-      owner: "streetwriters",
+      repo: "Windnotes",
+      owner: "ECeternalcat",
       channel: isBeta ? "beta" : "latest"
     }
   ]

@@ -1,0 +1,63 @@
+# Windnotes Worklog
+
+This file records implementation progress, design decisions, verification results, and known gaps. It is intentionally written in English.
+
+## 2026-12-24
+
+### MVP baseline
+
+- Committed the Android local-first and encrypted remote-vault MVP as `9cbd25b` (`Build Windnotes offline and encrypted remote vault MVP`).
+- The MVP keeps the original editor and local database while adding optional encrypted remote sync over WebDAV, FTP, FTPS, and SFTP.
+- Added remote-vault create/join flows, vault binding, Argon2id key wrapping on Android, QR pairing primitives, native transport modules, and local version-history integration.
+- Verified Mobile TypeScript, `git diff --check`, an arm64-v8a Android release build, production signing, installation on the Redmi 9 test device, cold launch, and absence of startup fatal errors.
+- The ignored local SFTP test executable remains outside Git.
+
+### Phase 2 scope decisions
+
+- Phase 2 is focused on Android mobile and Windows desktop.
+- A standalone Web product is no longer a delivery target.
+- `apps/web` cannot be deleted immediately because the Electron desktop build currently consumes it as the renderer/build dependency. It will remain as an internal implementation dependency until the Windows renderer is separated or the build pipeline is restructured.
+- Windnotes will remove commercial gating only from already-implemented local/open-source client functionality. It will not impersonate a paid Notesnook subscription, bypass server-side authorization, alter Notesnook cloud quotas, or reimplement proprietary/cloud-only entitlements.
+- Upstream GPL attribution, third-party licenses, compatibility identifiers, storage formats, and migration-sensitive package identifiers must not be changed merely for branding.
+
+### Phase 2 planned work
+
+- Rebrand visible product text and Android/Windows application assets to Windnotes while preserving upstream attribution.
+- Replace the Android launcher artwork with the requested white-background, black-foreground notepad icon sourced from `D:\Code\WindPlayer\icons\SVGs\bold\notepad-bold.svg`, including its Phosphor Icons MIT notice.
+- Route every encrypted-remote-sync call to the Windnotes remote server setup/management screen.
+- Remove the Settings Community section and About/Roadmap entry; point project, support, issues, and update checks to `ECeternalcat/Windnotes` on GitHub while retaining the upstream Notesnook documentation with an explicit upstream label.
+- Replace Notesnook release checking with Windnotes GitHub Releases and stop guessing upstream APK asset names.
+- Remove local-feature upgrade/paywall prompts and lift local client limits without touching Notesnook cloud/service entitlements.
+- Add Traditional Chinese (`zh-Hant`), Simplified Chinese (`zh-Hans`), and Japanese (`ja`) localization, including Windnotes-specific strings. The catalogs are wired into Lingui with English fallback; the new Windnotes-specific strings are translated while inherited upstream coverage remains incremental.
+- Align new Windnotes screens with the original mobile Settings layout, typography, spacing, buttons, themes, and navigation patterns.
+
+### 2026-12-24 implementation progress
+
+- Added the English-source Windnotes string keys for onboarding, remote sync, support, releases, and About text.
+- Added `zh-Hant`, `zh-Hans`, and `ja` Lingui catalogs/loaders with English fallback and script-aware Chinese locale selection. The 14 new Windnotes-specific strings are translated in all three catalogs; inherited upstream strings still use existing translations or English fallback where untranslated.
+- Updated Android and Windows icon assets from the requested WindPlayer Phosphor notepad source, added the source SVG and MIT license notice, and retained adaptive-icon structure.
+- Updated mobile/Windows GitHub links and release lookup to `ECeternalcat/Windnotes`; removed the mobile Community and Roadmap Settings entries.
+- Added a local-edition policy for client-side commercial limits. Cloud authorization, cloud quotas, account billing, and server-only entitlements remain untouched.
+- Android arm64-v8a release assembly and Mobile TypeScript checks passed after the Phase 2 changes. Verified the external PKCS12 keystore password from `WINDNOTES_KEYSTORE_PASSWORD`, built a production-signed APK with alias `key0`, and confirmed the signer SHA-256 is `d85c6bd0db17cc93ef24f04f8ee0c49058742e08abd078ef4de66bd00dab9710`.
+- Added a shared typed navigation helper so message cards and the user sheet open the encrypted remote-sync Settings group directly.
+- Hid Notesnook cloud-only Circle, Inbox API, account 2FA, and inactive-subscription recovery controls in the Windnotes local edition while leaving server authorization and account logic unchanged.
+- Extended the local-edition feature policy to App Lock and full-quality local images without bypassing App Lock authentication or cloud/file-size limits.
+- Added human translations for the 14 new Windnotes-specific strings in Traditional Chinese, Simplified Chinese, and Japanese; inherited upstream entries retain their existing translations or English fallback where untranslated.
+- Rebuilt the Windows `app.ico` from the requested Windnotes artwork with multiple icon sizes instead of the previous single 16×16 ICO frame.
+- `packages/common` and `packages/intl` builds pass, and Mobile TypeScript plus `git diff --check` pass. The main Windnotes remote-vault setup/pairing labels now use intl strings. The desktop Electron bundle is currently blocked by missing workspace dependencies in the local install (`electron-trpc/main`, `@notesnook/intl`, `zod`), not by a TypeScript error from these changes.
+
+### Known Phase 2 implementation constraints
+
+- Direct entry into `windnotes-remote-sync` is now wired through a typed navigation helper, but it still needs device-level back-navigation regression testing from Welcome, message cards, the user sheet, and Settings.
+- Android update checking now uses Windnotes GitHub Releases only and selects formal `vX.Y.Z-android` releases plus arm64 APK assets. Empty-list and network-failure results now settle to a stable no-update state; rate-limit behavior still needs regression testing.
+- Local feature gating is centralized partly in `packages/common/src/utils/is-feature-available.ts`, but remaining direct plan checks and startup reset paths still need audit so only local functionality is relaxed.
+- Windows branding, GitHub updater configuration, and multi-size icon assets are implemented, but a full Electron build is blocked in the current local dependency installation because several desktop workspace dependencies are unresolved.
+- Focused core regression tests pass: locale resolution (68 tests) and note history (18 tests), 86 tests total. The earlier full core run had six failures: three obsolete locale expectations (now corrected) and three reminder fixture failures unrelated to this Phase 2 work.
+
+### Next implementation order
+
+1. Branding assets and product-visible names.
+2. Settings cleanup, GitHub links, update source, and direct remote-sync navigation.
+3. Local feature-entitlement policy and paywall removal for mobile/Windows only.
+4. Traditional Chinese, Simplified Chinese, and Japanese localization.
+5. Android and Windows build/regression verification. Android assembly and production signing are passing; Redmi 9 UI regression and a dependency-complete Windows bundle remain pending.

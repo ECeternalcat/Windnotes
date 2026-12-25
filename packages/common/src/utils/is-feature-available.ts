@@ -20,6 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { SubscriptionPlan } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { database as db } from "../database.js";
+import { isWindnotesLocalFeature } from "./local-edition.js";
 
 type CaptionValue = ("infinity" | (string & {})) | boolean | number;
 type Limit<TCaption extends CaptionValue = CaptionValue> = {
@@ -600,7 +601,9 @@ export async function isFeatureAvailable<TId extends FeatureId>(
 ): Promise<FeatureResult<TId>> {
   const feature = getFeature(id);
   const limit = await getFeatureLimit(feature);
-  const isAllowed = await limit.isAllowed(value || (await feature.used?.()));
+  const isAllowed = isWindnotesLocalFeature(id)
+    ? true
+    : await limit.isAllowed(value || (await feature.used?.()));
 
   return {
     id,
@@ -634,7 +637,9 @@ export async function areFeaturesAvailable<TIds extends FeatureId[]>(
 
     const feature = getFeature(id);
     const limit = getFeatureLimitFromPlan(feature, plan);
-    const isAllowed = await limit.isAllowed(value || (await feature.used?.()));
+    const isAllowed = isWindnotesLocalFeature(id)
+      ? true
+      : await limit.isAllowed(value || (await feature.used?.()));
 
     results[id as TIds[number]] = {
       id: id as TIds[number],
@@ -725,6 +730,13 @@ function getFeatureLimitFromPlan<TId extends FeatureId>(
   feature: Feature<TId>,
   plan: SubscriptionPlan
 ): Limit<Caption<TId>> {
+  if (isWindnotesLocalFeature(feature.id)) {
+    return {
+      caption: "infinity" as Caption<TId>,
+      value: Infinity,
+      isAllowed: alwaysTrue
+    } as Limit<Caption<TId>>;
+  }
   const key = PLAN_TO_AVAILABILITY[plan];
   return feature.availability[key] as unknown as Limit<Caption<TId>>;
 }
