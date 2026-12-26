@@ -1,0 +1,30 @@
+{
+  "name": "@windnotes/ai",
+  "version": "0.1.0",
+  "description": "Platform-agnostic Windnotes AI core: providers, prompts, grounding, citations, chunking and embeddings helpers.",
+  "license": "GPL-3.0-or-later",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "require": "./dist/cjs/index.js",
+      "import": "./dist/esm/index.js"
+    }
+  },
+  "scripts": {
+    "prepublishOnly": "npm run build",
+    "build": "node ../../scripts/build.mjs",
+    "watch": "npm run build -- --watch",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ECeternalcat/Windnotes.git"
+  },
+  "devDependencies": {
+    "vitest": "2.1.8"
+  }
+}

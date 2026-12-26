@@ -81,6 +81,7 @@ module.exports = (env) => {
         react: path.join(__dirname, "node_modules/react"),
         "react-dom": path.join(__dirname, "node_modules/react-dom"),
         "@notesnook": path.join(__dirname, "../../packages"),
+        "@windnotes": path.join(__dirname, "../../packages"),
         "@notesnook/core": path.join(__dirname, "../../packages/core"),
         "@streetwriters/showdown": path.join(
           __dirname,

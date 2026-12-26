@@ -56,6 +56,7 @@ import {
 } from "./manage-inbox-keys";
 import { FailedInboxItems } from "./failed-inbox-items";
 import RemoteVaultSettings from "../../services/windnotes/settings";
+import AISettings from "../../services/ai/settings";
 
 export const components: { [name: string]: ReactElement } = {
   homeselector: <HomePicker />,
@@ -93,5 +94,6 @@ export const components: { [name: string]: ReactElement } = {
   "inbox-keys": <InboxKeysList />,
   "failed-inbox-items": <FailedInboxItems />,
   "setup-inbox-keys": <SetupInboxKeys />,
-  "windnotes-remote": <RemoteVaultSettings />
+  "windnotes-remote": <RemoteVaultSettings />,
+  "windnotes-ai-settings": <AISettings />
 };

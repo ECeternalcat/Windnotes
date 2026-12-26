@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { strings } from "@notesnook/intl";
 import { NavigationHelpers, StackActions } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFavoriteStore } from "../stores/use-favorite-store";
@@ -171,8 +172,19 @@ function openRemoteSyncSettings() {
     initialGroup: {
       id: "windnotes-remote-sync",
       type: "screen",
-      name: "Encrypted remote sync",
+      name: strings.windnotesRemoteSync(),
       component: "windnotes-remote",
+      hideHeader: false
+    }
+  });
+}
+function openAISettings() {
+  navigate("Settings", {
+    initialGroup: {
+      id: "ai",
+      type: "screen",
+      name: "AI",
+      component: "windnotes-ai-settings",
       hideHeader: false
     }
   });
@@ -215,6 +227,7 @@ const Navigation = {
   push,
   openDrawer,
   openRemoteSyncSettings,
+  openAISettings,
   closeDrawer,
   replace,
   popToTop,

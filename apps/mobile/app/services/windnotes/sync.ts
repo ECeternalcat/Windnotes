@@ -1,4 +1,21 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+This file is part of the Notesnook project (https://notesnook.com/)
+
+Copyright (C) 2023 Streetwriters (Private) Limited
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
 import Sodium, { type Cipher } from "@ammarahmed/react-native-sodium";
 import RNFetchBlob from "react-native-blob-util";
 import type { NoteVersion } from "@notesnook/core";
@@ -125,7 +142,13 @@ async function saveVerifiedVault(settings: ConfiguredSettings, key: DataKey, id:
   unlockedKey = key;
 }
 
-export async function probeRemote(settings: ConfiguredSettings, mode?: "create" | "join") {
+/**
+ * Checks the storage location and reports whether a vault key file already
+ * exists there. Callers pick the flow from `existingId`: join when a key file
+ * is present, create when it is not. The returned closures enforce that
+ * precondition again before anything is written.
+ */
+export async function probeRemote(settings: ConfiguredSettings) {
   const input = settings.url.trim();
   const scheme = settings.protocol === "webdav" ? "https" : settings.protocol;
   const normalized: ConfiguredSettings = {
@@ -140,8 +163,6 @@ export async function probeRemote(settings: ConfiguredSettings, mode?: "create" 
   const raw = await storage.read(path);
   const existingId = raw === undefined ? undefined : parseKeyFile(raw).id;
   if (existingId) await checkVaultBinding(existingId);
-  if (mode === "create" && existingId) throw new Error("A vault key file already exists at this path. Choose Join existing vault.");
-  if (mode === "join" && !existingId) throw new Error("No vault key file exists at this path.");
   const readExisting = async (id: string) => {
     const file = await storage.read(path);
     if (file === undefined || parseKeyFile(file).id !== id)

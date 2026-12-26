@@ -129,7 +129,11 @@ const EXTRA_ICON_NAMES = [
   "image-area",
   "clock-outline",
   "delete-sweep-outline",
-  "sync"
+  "sync",
+  "robot-outline",
+  "robot-off-outline",
+  "eye-outline",
+  "eye-off-outline"
 ];
 
 const __filename = fileURLToPath(import.meta.url);

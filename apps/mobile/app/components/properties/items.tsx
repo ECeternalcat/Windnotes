@@ -50,6 +50,8 @@ const BOTTOM_BAR_ITEMS: ActionId[] = [
   "notebooks",
   "add-reminder",
   "history",
+  "ai",
+  "ai-exclude",
   "reminders",
   "attachments",
   "references",
@@ -82,6 +84,7 @@ const COLUMN_BAR_ITEMS: ActionId[] = [
   "launcher-shortcut",
   "copy-id",
   "copy-link",
+  "ai",
   "restore",
   "trash",
   "delete"

@@ -1,4 +1,21 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+This file is part of the Notesnook project (https://notesnook.com/)
+
+Copyright (C) 2023 Streetwriters (Private) Limited
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
 import { useThemeColors } from "@notesnook/theme";
@@ -51,7 +68,6 @@ function Field({ value, onChangeText, placeholder, secureTextEntry = false, edit
 }
 
 export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue?: () => void; onBack?: () => void }) {
-  const [intent, setIntent] = useState<"create" | "join">("create");
   const [protocol, setProtocol] = useState<StorageProtocol>("webdav");
   const [url, setUrl] = useState("");
   const [path, setPath] = useState("windnotes");
@@ -94,7 +110,6 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
     let cancelled = false;
     void getRemoteSettings().then((settings) => {
       if (cancelled || !settings) return;
-      setIntent("join");
       setProtocol(settings.protocol);
       setUrl(settings.url);
       setPath(settings.path);
@@ -136,8 +151,10 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
     ToastManager.show({ heading: strings.remoteSyncSummary(result.uploaded, result.downloaded, result.branches.length), type: result.branches.length ? "info" : "success" });
   });
   const connect = () => run(async () => {
-    const remote = await probeRemote({ protocol, url, path, username, password, hostKeyFingerprint }, intent);
-    setStep(intent === "join" ? { kind: "join", remote } : { kind: "create", remote });
+    // The storage location decides the flow: an existing key file means this
+    // device joins that vault; no key file means a new vault is created here.
+    const remote = await probeRemote({ protocol, url, path, username, password, hostKeyFingerprint });
+    setStep(remote.existingId ? { kind: "join", remote } : { kind: "create", remote });
     setPassword("");
   });
   const submitPassphrase = () => run(async () => {
@@ -170,7 +187,7 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
   });
   const scanRequest = () => run(async () => {
     const request = await scanPairingRequest();
-    if (request.vaultId !== vaultId(getUnlockedVaultKey())) throw new Error("This code is for a different vault.");
+    if (request.vaultId !== vaultId(getUnlockedVaultKey())) throw new Error(strings.pairingDifferentVault());
     setApproval(request);
   });
   const approve = () => run(async () => {
@@ -224,10 +241,6 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
         <>
           <Paragraph>{strings.connectStorageProvider()}</Paragraph>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            <Button title={strings.createNewVault()} type={intent === "create" ? "accent" : "secondary"} onPress={() => setIntent("create")} disabled={!editable} />
-            <Button title={strings.joinExistingVault()} type={intent === "join" ? "accent" : "secondary"} onPress={() => setIntent("join")} disabled={!editable} />
-          </View>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {protocols.filter(isStorageProtocolAvailable).map((value) => (
               <Button key={value} title={value === "webdav" ? "WebDAV" : value.toUpperCase()} type={protocol === value ? "accent" : "secondary"} onPress={() => {
                 if (protocol !== value) {
@@ -240,7 +253,7 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
               }} disabled={!editable} />
             ))}
           </View>
-          <Field value={url} onChangeText={setUrl} placeholder={protocol === "webdav" ? "HTTPS WebDAV directory URL" : `${protocol.toUpperCase()} host or directory URL`} editable={editable} />
+          <Field value={url} onChangeText={setUrl} placeholder={protocol === "webdav" ? strings.webdavDirectoryUrlPlaceholder() : strings.storageHostOrDirectoryUrlPlaceholder(protocol.toUpperCase())} editable={editable} />
           <Field value={path} onChangeText={setPath} placeholder={strings.remoteVaultDirectory()} editable={editable} />
           <Field value={username} onChangeText={setUsername} placeholder={strings.storageUsername()} editable={editable} />
           <Field value={password} onChangeText={setPassword} placeholder={strings.storagePassword()} secureTextEntry editable={editable} />
@@ -253,10 +266,12 @@ export default function RemoteVaultSettings({ onContinue, onBack }: { onContinue
             <Paragraph>{strings.ftpWarning()}</Paragraph>
             {!allowPlainFtp && <Button title={strings.allowPlainFtp()} onPress={() => setAllowPlainFtp(true)} disabled={!editable} />}
           </>}
-          <Button title={busy ? "Checking…" : intent === "create" ? strings.checkNewVaultStorage() : strings.findExistingVault()} type="accent" onPress={connect} disabled={!editable || !url.trim() || !username || !password || (protocol === "ftp" && !allowPlainFtp) || (protocol === "sftp" && !hostKeyFingerprint.trim())} />
+          <Button title={busy ? strings.remoteVaultChecking() : strings.remoteVaultCheckStorage()} type="accent" onPress={connect} disabled={!editable || !url.trim() || !username || !password || (protocol === "ftp" && !allowPlainFtp) || (protocol === "sftp" && !hostKeyFingerprint.trim())} />
         </>
       ) : (
         <>
+          {step.kind === "create" ? <Paragraph>{strings.remoteVaultNoneFound()}</Paragraph> : null}
+          {step.kind === "join" ? <Paragraph>{strings.remoteVaultDetected()}</Paragraph> : null}
           <Heading>{step.kind === "create" ? strings.createRemoteVault() : step.kind === "confirm" ? strings.verifyUploadedKey() : strings.joinRemoteVault()}</Heading>
           <Paragraph>{step.kind === "create" ? strings.noKeyVaultPassphrase() : step.kind === "confirm" ? strings.verifyKeyPassphrase() : strings.joinVaultPassphrase()}</Paragraph>
           <Field key={step.kind} value={passphrase} onChangeText={setPassphrase} placeholder={step.kind === "confirm" ? strings.reenterVaultPassphrase() : strings.vaultPassphrase()} secureTextEntry editable={editable} />

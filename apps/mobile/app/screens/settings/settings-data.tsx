@@ -1428,7 +1428,7 @@ export function getSettingsGroups(): SettingSection[] {
           id: "windnotes-remote-sync",
           type: "screen",
           name: strings.windnotesRemoteSync(),
-          description: "Optional encrypted sync over WebDAV, FTP, SFTP, or FTPS; notes remain available offline.",
+          description: strings.remoteSyncDescription(),
           icon: "sync",
           component: "windnotes-remote",
           hideHeader: false
@@ -1649,6 +1649,21 @@ export function getSettingsGroups(): SettingSection[] {
               ExportNotesSheet.present(undefined, true);
             });
           }
+        }
+      ]
+    },
+    {
+      id: "ai",
+      name: strings.aiSettings(),
+      sections: [
+        {
+          id: "windnotes-ai",
+          type: "screen",
+          name: strings.aiSettings(),
+          description: strings.aiSettingsDesc(),
+          icon: "robot-outline",
+          component: "windnotes-ai-settings",
+          hideHeader: false
         }
       ]
     },

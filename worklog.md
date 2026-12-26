@@ -61,3 +61,33 @@ This file records implementation progress, design decisions, verification result
 3. Local feature-entitlement policy and paywall removal for mobile/Windows only.
 4. Traditional Chinese, Simplified Chinese, and Japanese localization.
 5. Android and Windows build/regression verification. Android assembly and production signing are passing; Redmi 9 UI regression and a dependency-complete Windows bundle remain pending.
+
+## 2026-12-26
+
+### Phase 3 first slice: AI reflection, chat and grounding
+
+- Added `docs/Dev/Phase-3.md` (product design, privacy model, provider architecture, MVP scope) and an implementation-status section describing the delivered slice.
+- Added `packages/ai` (`@windnotes/ai`): dependency-free OpenAI-compatible provider with injectable fetch, stable `AIError` codes, versioned prompts with prompt-injection defenses and per-request source fences, citation parsing that drops hallucinated ids, block-aware chunking, context budgeting, Float32 vector codec, in-memory `VectorIndex`, and an `AIAssistant` facade for summarize/reflect/chat. 59 Vitest tests pass; `npm run test:ai` added.
+- Added the Android AI service (`services/ai/`): provider settings in the encrypted database with the API key only in the OS keychain; App Lock gating; per-note `Exclude from AI`; remote-provider disclosure confirmation per host and scope; single-note summarize/reflect; chat with this note, selected notes, or "My notes" (semantic index when an embedding model is set, keyword search otherwise); local-only chat history; Markdown-to-tiptap conversion for insert/create-note; full reset of AI data.
+- Added the AI search index store: chunks plus compact embeddings in the encrypted database with a per-note content hash manifest, incremental indexing of new notes, manual update/clear, and removal on exclusion.
+- Added mobile UI: the AI sheet (context switcher, quick actions, suggestions, citation chips that open the source note, copy/insert/create-note, cancel, interpretation notice), Settings → AI (provider, endpoint, key, models, access level, index, privacy controls), and `AI` / `Exclude from AI` actions in the note properties grid.
+- Localized all new strings in English, Traditional Chinese, Simplified Chinese and Japanese; the three new catalogs now report 0 missing for Windnotes-specific strings. Filled the remaining remote-sync translations and common strings used by the AI screens.
+- Replaced remaining hard-coded remote-sync labels with intl strings, regenerated the subsetted MaterialCommunityIcons font for the new icons, converted Windnotes-authored files to the repository license header, and normalized touched files to LF. ESLint reports 0 errors for the new code.
+- Verified on the Redmi 9 with a production-signed arm64-v8a APK against a local mock OpenAI-compatible server over `adb reverse`: settings persistence, model loading, summarize with a hallucinated citation removed, multi-turn chat with persisted history, automatic indexing plus semantic retrieval for "My notes", exclusion and re-inclusion, index update/stats, create-note from an answer, and Simplified Chinese UI.
+
+- Simplified the encrypted remote-sync setup: the explicit "Create new vault" / "Join existing vault" choice was replaced by detection after "Check storage location". An existing key file leads only to the join flow and none leads only to the create flow, each with a notice; the strict preconditions (refuse to create over an existing key file, refuse to join without one, second-passphrase verification after upload) are unchanged. Localized the remaining hard-coded placeholders and pairing error on that screen.
+
+### Known Phase 3 constraints
+
+- Android permits plain HTTP only for localhost-like hosts; LAN model servers need HTTPS, an on-device server, or port forwarding. Remote HTTPS providers are unaffected.
+- Modified notes are re-indexed by the manual "Update index" action or a full rebuild; a background indexing queue is not implemented yet.
+- Streaming, notebook/tag-level exclusion, the Insights page, Weekly Reflection, Changed views, note-history comparison, and the Windows desktop panel are pending; the desktop bundle is still blocked by unresolved workspace dependencies.
+- Phase 2 leftovers still visible on device: "Notesnook" side-menu title, "Email support" in the user sheet, `Publish` shown in the local edition, and two Notesnook-branded About/Legal strings.
+
+### Next implementation order
+
+1. Desktop renderer integration of `@windnotes/ai` once the Electron bundle builds.
+2. Background indexing queue and re-indexing of modified notes.
+3. Selected-notes picker regression, notebook/tag context, and richer citation anchors.
+4. Insights page, Weekly Reflection and note-history comparison (P3.1).
+5. Remaining Phase 2 branding and cloud-only UI cleanup observed on device.

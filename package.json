@@ -13,6 +13,7 @@
     "start:vericrypt": "npm run tx vericrypt:start",
     "start:desktop": "npm run tx desktop:start",
     "test:core": "npm run tx core:test",
+    "test:ai": "npm run tx ai:test",
     "start:android": "npm run tx mobile:run-android",
     "start:android:release": "npm run tx mobile:run-android-release",
     "start:ios": "npm run tx mobile:run-ios",

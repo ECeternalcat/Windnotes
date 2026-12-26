@@ -23,6 +23,7 @@ mergedConfig.resolver = {
   nodeModulesPaths,
   extraNodeModules: {
     "@notesnook": path.join(__dirname, "../../packages"),
+    "@windnotes": path.join(__dirname, "../../packages"),
     "@notifee/react-native": path.join(
       __dirname,
       "node_modules/@ammarahmed/notifee-react-native"

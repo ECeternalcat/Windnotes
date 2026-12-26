@@ -62,6 +62,8 @@ import Navigation from "../services/navigation";
 import Notifications from "../services/notifications";
 import { PinnedNotesWidget } from "../services/pinned-notes-widget";
 import SettingsService from "../services/settings";
+import { isExcludedFromAI, setExcludedFromAI } from "../services/ai/service";
+import AiSheet from "../components/ai/ai-sheet";
 import { useArchivedStore } from "../stores/use-archived-store";
 import { useMenuStore } from "../stores/use-menu-store";
 import useNavigationStore from "../stores/use-navigation-store";
@@ -129,7 +131,9 @@ export type ActionId =
   | "default-tag"
   | "launcher-shortcut"
   | "expiry-date"
-  | "spell-check";
+  | "spell-check"
+  | "ai"
+  | "ai-exclude";
 
 export type Action = {
   id: ActionId;
@@ -211,6 +215,12 @@ export const useActions = ({
   const processingId = useRef<"shareNote" | "copyContent">(undefined);
   const user = useUserStore((state) => state.user);
   const [notifPinned, setNotifPinned] = useState<DisplayedNotification>();
+  const [aiExcluded, setAiExcluded] = useState(false);
+  useEffect(() => {
+    isExcludedFromAI(item.id)
+      .then(setAiExcluded)
+      .catch(() => setAiExcluded(false));
+  }, [item.id]);
   const [defaultNotebook, setDefaultNotebook] = useState(
     db.settings.getDefaultNotebook()
   );
@@ -764,6 +774,17 @@ export const useActions = ({
       AttachmentDialog.present(item as Note);
     }
 
+    async function openAI() {
+      AiSheet.present(item as Note);
+    }
+
+    async function toggleAIExclusion() {
+      const next = !aiExcluded;
+      await setExcludedFromAI(item.id, next);
+      setAiExcluded(next);
+      close();
+    }
+
     async function exportNote() {
       if (item.type !== "note") return;
       ExportNotesSheet.present([item.id]);
@@ -1064,6 +1085,20 @@ export const useActions = ({
         title: strings.history(),
         icon: "history",
         onPress: openHistory
+      },
+      {
+        id: "ai",
+        title: strings.aiAction(),
+        icon: "robot-outline",
+        onPress: openAI
+      },
+      {
+        id: "ai-exclude",
+        title: aiExcluded ? strings.aiIncludedToggle() : strings.aiExcludedToggle(),
+        icon: "robot-off-outline",
+        isToggle: true,
+        checked: !aiExcluded,
+        onPress: toggleAIExclusion
       },
       {
         id: "reminders",

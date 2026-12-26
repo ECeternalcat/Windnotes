@@ -74,6 +74,7 @@
     "@trpc/react-query": "10.45.2",
     "@trpc/server": "10.45.2",
     "@types/validator": "^13.12.2",
+    "@windnotes/ai": "file:../../packages/ai",
     "@xmldom/xmldom": "0.9.12",
     "absolutify": "^0.1.0",
     "async-mutex": "0.5.0",
