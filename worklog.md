@@ -77,17 +77,19 @@ This file records implementation progress, design decisions, verification result
 
 - Simplified the encrypted remote-sync setup: the explicit "Create new vault" / "Join existing vault" choice was replaced by detection after "Check storage location". An existing key file leads only to the join flow and none leads only to the create flow, each with a notice; the strict preconditions (refuse to create over an existing key file, refuse to join without one, second-passphrase verification after upload) are unchanged. Localized the remaining hard-coded placeholders and pairing error on that screen.
 
+- Cleared the Phase 2 leftovers seen on device: the side-menu header now shows the Windnotes logo and name, the user sheet links to the Windnotes issue tracker instead of upstream email support, and the local edition hides the Notesnook `Publish` action, server-URL configuration, and upstream Terms/Privacy entries; the About and Legal descriptions no longer say Notesnook.
+- Added a background index queue (`services/ai/index-queue.ts`): note and content changes are debounced and re-indexed only while the app is unlocked and the user has enabled vault access with an embedding model; failed items stay queued. It starts with the other app-level services.
+
 ### Known Phase 3 constraints
 
 - Android permits plain HTTP only for localhost-like hosts; LAN model servers need HTTPS, an on-device server, or port forwarding. Remote HTTPS providers are unaffected.
-- Modified notes are re-indexed by the manual "Update index" action or a full rebuild; a background indexing queue is not implemented yet.
+- The background queue re-indexes changed notes after a short debounce; notes edited while the app is locked are picked up on the next change or manual "Update index".
 - Streaming, notebook/tag-level exclusion, the Insights page, Weekly Reflection, Changed views, note-history comparison, and the Windows desktop panel are pending; the desktop bundle is still blocked by unresolved workspace dependencies.
 - Phase 2 leftovers still visible on device: "Notesnook" side-menu title, "Email support" in the user sheet, `Publish` shown in the local edition, and two Notesnook-branded About/Legal strings.
 
 ### Next implementation order
 
-1. Desktop renderer integration of `@windnotes/ai` once the Electron bundle builds.
-2. Background indexing queue and re-indexing of modified notes.
-3. Selected-notes picker regression, notebook/tag context, and richer citation anchors.
-4. Insights page, Weekly Reflection and note-history comparison (P3.1).
-5. Remaining Phase 2 branding and cloud-only UI cleanup observed on device.
+1. Install the desktop dependencies so the Electron bundle builds, then integrate `@windnotes/ai` in the Windows renderer.
+2. Selected-notes picker regression, notebook/tag context, and richer citation anchors.
+3. Insights page, Weekly Reflection and note-history comparison (P3.1).
+4. Device regression of the remaining inherited upstream translations (many still fall back to English).

@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { isFeatureAvailable } from "@notesnook/common";
+import { startAIIndexQueue } from "../services/ai/index-queue";
 import {
   EV,
   EVENTS,
@@ -596,6 +597,7 @@ export const useAppEvents = ({
     // first launch afterwards is the earliest chance to put them right.
     NotePreviewWidget.updateNotes();
     PinnedNotesWidget.updateNotes();
+    startAIIndexQueue();
 
     let subscriptions: EventManagerSubscription[] = [];
     const eventManager = db.eventManager;

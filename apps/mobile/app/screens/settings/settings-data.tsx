@@ -1106,7 +1106,8 @@ export function getSettingsGroups(): SettingSection[] {
           name: strings.servers(),
           description: strings.serversConfigurationDesc(),
           icon: "server",
-          component: "server-config"
+          component: "server-config",
+          hidden: () => isWindnotesLocalEdition()
         }
       ]
     },
@@ -1815,6 +1816,8 @@ export function getSettingsGroups(): SettingSection[] {
         {
           id: "tos",
           name: strings.tos(),
+          // Upstream service terms do not apply to the Windnotes local edition.
+          hidden: () => isWindnotesLocalEdition(),
           icon: "briefcase-outline",
           modifer: async () => {
             try {
@@ -1828,6 +1831,8 @@ export function getSettingsGroups(): SettingSection[] {
         {
           id: "privacy-policy",
           name: strings.privacyPolicy(),
+          // Upstream service terms do not apply to the Windnotes local edition.
+          hidden: () => isWindnotesLocalEdition(),
           icon: "shield-outline",
           modifer: async () => {
             try {
@@ -1843,7 +1848,7 @@ export function getSettingsGroups(): SettingSection[] {
           name: strings.licenses(),
           type: "screen",
           component: "licenses",
-          description: strings.ossLibs(),
+          description: strings.windnotesOssLibs(),
           icon: "open-source-initiative"
         }
       ]
@@ -1869,7 +1874,7 @@ export function getSettingsGroups(): SettingSection[] {
           id: "check-for-updates",
           name: strings.checkForUpdates(),
           icon: "cellphone-arrow-down",
-          description: strings.checkForUpdatesDesc(),
+          description: strings.windnotesCheckForUpdatesDesc(),
           modifer: async () => {
             presentSheet({
               //@ts-ignore // Migrate to ts

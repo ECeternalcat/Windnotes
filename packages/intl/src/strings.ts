@@ -226,6 +226,9 @@ export const strings = {
   ftpWarning: () => t`FTP sends your storage username and password without transport encryption. Use SFTP, FTPS, or HTTPS WebDAV if available. Vault files are still encrypted on this device.`,
   allowPlainFtp: () => t`Allow plain FTP for this connection`,
   remoteVaultCheckStorage: () => t`Check storage location`,
+  windnotesCheckForUpdatesDesc: () =>
+    t`Check GitHub for a new Windnotes release.`,
+  windnotesOssLibs: () => t`Open source libraries used in Windnotes`,
   webdavDirectoryUrlPlaceholder: () => t`HTTPS WebDAV directory URL`,
   storageHostOrDirectoryUrlPlaceholder: (protocol: string) =>
     t`${protocol} host or directory URL`,

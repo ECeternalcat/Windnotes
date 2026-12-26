@@ -108,6 +108,8 @@ T = {
     "HTTPS WebDAV directory URL": ("HTTPS WebDAV 目錄 URL", "HTTPS WebDAV 目录 URL", "HTTPS WebDAV ディレクトリURL"),
     "{protocol} host or directory URL": ("{protocol} 主機或目錄 URL", "{protocol} 主机或目录 URL", "{protocol} ホストまたはディレクトリURL"),
     "This code is for a different vault.": ("此代碼屬於另一個保管庫。", "此代码属于另一个保管库。", "このコードは別の保管庫のものです。"),
+    "Check GitHub for a new Windnotes release.": ("到 GitHub 檢查是否有新的 Windnotes 版本。", "到 GitHub 检查是否有新的 Windnotes 版本。", "GitHubで新しいWindnotesのリリースを確認します。"),
+    "Open source libraries used in Windnotes": ("Windnotes 使用的開放原始碼程式庫", "Windnotes 使用的开源代码库", "Windnotesで使用しているオープンソースライブラリ"),
     "Reflect on this": ("反思這篇筆記", "反思这篇笔记", "このノートを振り返る"),
     "Remove stored API key": ("移除已儲存的 API 金鑰", "移除已保存的 API 密钥", "保存済みのAPIキーを削除"),
     "Required to search across all your notes. Note excerpts are sent to this provider when the search index is built.": (

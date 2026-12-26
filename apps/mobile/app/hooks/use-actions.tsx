@@ -78,6 +78,7 @@ import {
   eUpdateNoteInEditor
 } from "../utils/events";
 import { deleteItems } from "../utils/functions";
+import { isWindnotesLocalEdition } from "../utils/local-edition";
 import { convertNoteToText } from "../utils/note-to-text";
 import { NotesnookModule } from "../utils/notesnook-module";
 import { sleep } from "../utils/time";
@@ -1185,6 +1186,7 @@ export const useActions = ({
         title: isPublished ? strings.published() : strings.publish(),
         icon: "cloud-upload-outline",
         checked: isPublished,
+        hidden: isWindnotesLocalEdition(),
         onPress: publishNote
       },
 

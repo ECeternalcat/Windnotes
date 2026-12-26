@@ -872,4 +872,5 @@ P3 的核心不是「AI 幫你寫」，而是建立一個可以被檢查、可�
 - Reflect 的相關筆記以標題／headline 作為查詢；`Insert into note` 在筆記於編輯器開啟時改為複製到剪貼簿。
 - 還原的對話紀錄不保留引用 chip（引用只對當次請求有效）。
 - 串流、notebook／tag 層級排除、Insights 頁、Weekly Reflection、Changed views、note-history 比較、Windows desktop 面板尚未實作。
-- 裝置上仍可見的 Phase 2 殘留：側欄標題「Notesnook」、使用者面板「Email support」、local edition 仍顯示 `Publish`、「Check for new version of Notesnook」、「Open source libraries used in Notesnook」。
+- 裝置上看到的 Phase 2 殘留已清除：側欄改為 Windnotes 圖示與名稱、使用者面板改連 Windnotes issue tracker、local edition 隱藏 `Publish`／伺服器 URL 設定／上游條款與隱私政策，About／Legal 文案不再寫 Notesnook。上游繼承字串在 zh-Hant／zh-Hans／ja 仍多為英文 fallback。
+- 修改過的筆記由背景 queue（`services/ai/index-queue.ts`）在解鎖且已啟用 vault 存取與 embedding model 時自動重新索引。

@@ -43,6 +43,10 @@ export const NOTESNOOK_LOGO_SVG = `<svg width="1024" height="1024" viewBox="0 0 
 </defs>
 </svg>`;
 
+// Windnotes logo: Phosphor Icons "notepad-bold" (MIT) on a white rounded square.
+// Source and license: apps/desktop/assets/icons/source/.
+export const WINDNOTES_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#ffffff"/><g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="24"><line x1="96" y1="124" x2="160" y2="124"/><line x1="96" y1="164" x2="160" y2="164"/><path d="M48,40H208a0,0,0,0,1,0,0V200a24,24,0,0,1-24,24H72a24,24,0,0,1-24-24V40A0,0,0,0,1,48,40Z"/><line x1="84" y1="24" x2="84" y2="56"/><line x1="128" y1="24" x2="128" y2="56"/><line x1="172" y1="24" x2="172" y2="56"/></g></svg>`;
+
 export const ANDROID_POLICE_SVG = `<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 84.34">
   <defs>
     <style>
