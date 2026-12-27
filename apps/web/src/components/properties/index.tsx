@@ -17,13 +17,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React, { PropsWithChildren, useState } from "react";
+import React, { PropsWithChildren, useEffect, useState } from "react";
 import {
   Pin,
   StarOutline,
   Unlock,
   Readonly,
   SyncOff,
+  Robot,
   Circle,
   Checkmark,
   ChevronDown,
@@ -46,6 +47,9 @@ import { useStore as useAttachmentStore } from "../../stores/attachment-store";
 import { store as noteStore } from "../../stores/note-store";
 import Toggle from "./toggle";
 import { EditNoteCreationDateDialog } from "../../dialogs/edit-note-creation-date-dialog";
+import { AIDialog } from "../../dialogs/ai-dialog";
+import { isExcludedFromAI, setExcludedFromAI } from "../../services/ai/service";
+import { isAIReady } from "../../services/ai/service";
 import ScrollContainer from "../scroll-container";
 import {
   formatDate,
@@ -283,6 +287,7 @@ function EditorProperties(props: EditorPropertiesProps) {
                     <Reminders noteId={session.note.id} />
                     <Attachments noteId={session.note.id} />
                     <SessionHistory noteId={session.note.id} />
+                    <AISEction noteId={session.note.id} />
                   </>
                 )}
               </>
@@ -846,6 +851,50 @@ function SessionHistory({ noteId }: { noteId: string }) {
           </ResolvedItem>
         )}
       />
+    </Section>
+  );
+}
+
+/**
+ * AI entry point in the note properties panel: opens the AI dialog for this
+ * note and lets the user exclude it from AI entirely.
+ */
+function AISEction({ noteId }: { noteId: string }) {
+  const [excluded, setExcluded] = useState(false);
+  useEffect(() => {
+    void isExcludedFromAI(noteId).then(setExcluded);
+  }, [noteId]);
+
+  return (
+    <Section title={strings.aiAction()} subtitle={strings.aiInterpretation()}>
+      <Flex sx={{ flexDirection: "row", alignItems: "center", gap: 2, px: 2 }}>
+        <Button
+          variant="secondary"
+          data-test-id="ai-open"
+          onClick={async () => {
+            if (!(await isAIReady())) {
+              const { SettingsDialog } = await import("../../dialogs/settings");
+              SettingsDialog.show({ activeSection: "ai" });
+              return;
+            }
+            AIDialog.show({ noteId });
+          }}
+        >
+          {strings.aiAsk()}
+        </Button>
+        <Toggle
+          icon={Robot}
+          label={
+            excluded ? strings.aiIncludedToggle() : strings.aiExcludedToggle()
+          }
+          isOn={excluded}
+          testId="ai-exclude-toggle"
+          onToggle={async (state) => {
+            await setExcludedFromAI(noteId, state);
+            setExcluded(state);
+          }}
+        />
+      </Flex>
     </Section>
   );
 }

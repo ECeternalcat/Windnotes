@@ -19,7 +19,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useMemo } from "react";
 import { Button, Flex, Image, Text } from "@theme-ui/components";
-import { getRandom, usePromise } from "@notesnook/common";
+import {
+  getRandom,
+  isWindnotesLocalEdition,
+  usePromise
+} from "@notesnook/common";
 import Holenstein from "../../assets/testimonials/holenstein.jpg";
 import Jason from "../../assets/testimonials/jason.jpg";
 import Cameron from "../../assets/testimonials/cameron.jpg";
@@ -62,15 +66,50 @@ function randomTitle() {
   ]();
 }
 
+/**
+ * Windnotes logo for the local edition (Phosphor Icons "notepad-bold", MIT;
+ * source and license in apps/desktop/assets/icons/source).
+ */
+function WindnotesLogo() {
+  return (
+    <svg
+      viewBox="0 0 256 256"
+      style={{ height: 90, width: 90, alignSelf: "start", marginBottom: 20 }}
+      aria-label="Windnotes"
+    >
+      <rect width="256" height="256" rx="56" fill="#ffffff" />
+      <g
+        fill="none"
+        stroke="#000000"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="24"
+      >
+        <line x1="96" y1="124" x2="160" y2="124" />
+        <line x1="96" y1="164" x2="160" y2="164" />
+        <path d="M48,40H208a0,0,0,0,1,0,0V200a24,24,0,0,1-24,24H72a24,24,0,0,1-24-24V40A0,0,0,0,1,48,40Z" />
+        <line x1="84" y1="24" x2="84" y2="56" />
+        <line x1="128" y1="24" x2="128" y2="56" />
+        <line x1="172" y1="24" x2="172" y2="56" />
+      </g>
+    </svg>
+  );
+}
+
 function AuthContainer(props) {
+  // The Windnotes local edition has no hosted service: no upstream marketing,
+  // testimonials or server configuration are shown.
+  const isLocalEdition = isWindnotesLocalEdition();
   const testimonial = useMemo(() => getRandomTestimonial(), []);
   const title = useMemo(() => randomTitle(), []);
 
   const version = usePromise(
     async () =>
-      await fetch(`${hosts.API_HOST}/version`)
-        .then((r) => r.json())
-        .catch(() => undefined)
+      isLocalEdition
+        ? undefined
+        : await fetch(`${hosts.API_HOST}/version`)
+            .then((r) => r.json())
+            .catch(() => undefined)
   );
 
   return (
@@ -103,40 +142,46 @@ function AuthContainer(props) {
             justifyContent: "end"
           }}
         >
-          <svg
-            style={{
-              height: 90,
-              width: 90,
-              alignSelf: "start",
-              marginBottom: 20
-            }}
-          >
-            <use href="#full-logo" />
-          </svg>
+          {isLocalEdition ? (
+            <WindnotesLogo />
+          ) : (
+            <svg
+              style={{
+                height: 90,
+                width: 90,
+                alignSelf: "start",
+                marginBottom: 20
+              }}
+            >
+              <use href="#full-logo" />
+            </svg>
+          )}
           <Text variant={"heading"} sx={{ fontSize: 48 }}>
-            {title}
+            {isLocalEdition ? strings.windnotes() : title}
           </Text>
           <Text
             variant="body"
             mt={10}
             sx={{ fontSize: 16, color: "paragraph-secondary" }}
           >
-            {testimonial.text}
+            {isLocalEdition ? strings.windnotesWelcomeDescription() : testimonial.text}
           </Text>
-          <Flex mt={2} sx={{ alignItems: "center", justifyContent: "center" }}>
-            <Image
-              src={testimonial.image}
-              sx={{ borderRadius: 50, width: 40 }}
-            />
-            <Flex ml={2} sx={{ flexDirection: "column" }}>
-              <Text variant="body" sx={{ fontSize: 16, fontWeight: "bold" }}>
-                {testimonial.name}
-              </Text>
-              <Text variant="subBody" sx={{ fontSize: 13 }}>
-                @{testimonial.username}
-              </Text>
+          {isLocalEdition ? null : (
+            <Flex mt={2} sx={{ alignItems: "center", justifyContent: "center" }}>
+              <Image
+                src={testimonial.image}
+                sx={{ borderRadius: 50, width: 40 }}
+              />
+              <Flex ml={2} sx={{ flexDirection: "column" }}>
+                <Text variant="body" sx={{ fontSize: 16, fontWeight: "bold" }}>
+                  {testimonial.name}
+                </Text>
+                <Text variant="subBody" sx={{ fontSize: 13 }}>
+                  @{testimonial.username}
+                </Text>
+              </Flex>
             </Flex>
-          </Flex>
+          )}
 
           <Flex
             mt={2}
@@ -147,26 +192,34 @@ function AuthContainer(props) {
               width: "100%"
             }}
           >
-            <Text variant={"subBody"}>
-              {version.status === "fulfilled" &&
-              !!version.value &&
-              version.value.instance !== "default" ? (
-                <>
-                  {strings.usingInstance(
-                    version.value.instance,
-                    version.value.version
+            {isLocalEdition ? (
+              <Text variant={"subBody"}>
+                {strings.windnotesAbout(globalThis.APP_VERSION)}
+              </Text>
+            ) : (
+              <>
+                <Text variant={"subBody"}>
+                  {version.status === "fulfilled" &&
+                  !!version.value &&
+                  version.value.instance !== "default" ? (
+                    <>
+                      {strings.usingInstance(
+                        version.value.instance,
+                        version.value.version
+                      )}
+                    </>
+                  ) : (
+                    <>{strings.usingOfficialInstance()}</>
                   )}
-                </>
-              ) : (
-                <>{strings.usingOfficialInstance()}</>
-              )}
-            </Text>
-            <Button
-              variant="anchor"
-              onClick={() => SettingsDialog.show({ activeSection: "servers" })}
-            >
-              {strings.configure()}
-            </Button>
+                </Text>
+                <Button
+                  variant="anchor"
+                  onClick={() => SettingsDialog.show({ activeSection: "servers" })}
+                >
+                  {strings.configure()}
+                </Button>
+              </>
+            )}
           </Flex>
         </Flex>
       </FixedColorSchemeThemeProvider>

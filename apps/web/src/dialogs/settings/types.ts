@@ -28,6 +28,7 @@ const SectionKeys = [
   "appearance",
   "behaviour",
   "desktop",
+  "ai",
   "notifications",
   "servers",
   "editor",

@@ -16,44 +16,31 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-const { writeFileSync, rmSync } = require("fs");
-const { execSync } = require("child_process");
-const { relative, join } = require("path");
 
+const { execSync } = require("child_process");
+
+/**
+ * Code signing hook for electron-builder.
+ *
+ * Upstream Notesnook releases are signed with Streetwriters' own Azure Trusted
+ * Signing account. That identity does not belong to Windnotes and must never
+ * be used for Windnotes builds, which are therefore unsigned by default.
+ *
+ * To sign a Windnotes build, set `WINDNOTES_SIGN_COMMAND` to a command that
+ * signs the file given as its last argument, for example:
+ *   WINDNOTES_SIGN_COMMAND='signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /n "Windnotes" /a'
+ * The command is executed from the app directory with the absolute path of the
+ * file appended, and a non-zero exit fails the packaging.
+ */
 module.exports = async function (configuration) {
   if (process.env.NOTESNOOK_STAGING) return;
+  const command = process.env.WINDNOTES_SIGN_COMMAND;
+  if (!command || !command.trim()) return;
 
-  const Endpoint = "https://weu.codesigning.azure.net";
-  const CodeSigningAccountName = "Notesnook";
-  const CertificateProfileName = "Notesnook";
-  const FileDigest = configuration.hash.toUpperCase();
-  const TimestampRfc3161 = "http://timestamp.acs.microsoft.com";
-  const TimestampDigest = configuration.hash.toUpperCase();
-  const Description = "The Notesnook app";
-  const DescriptionUrl = "https://notesnook.com/";
-  const FilesCatalog = createCatalog(configuration.path);
-
-  const command = `Invoke-TrustedSigning -Endpoint "${Endpoint}" -CodeSigningAccountName "${CodeSigningAccountName}" -CertificateProfileName "${CertificateProfileName}" -FileDigest "${FileDigest}" -TimestampRfc3161 "${TimestampRfc3161}" -TimestampDigest "${TimestampDigest}" -Description "${Description}" -DescriptionUrl "${DescriptionUrl}" -FilesCatalog "${FilesCatalog}"`;
-
-  console.debug("Signing", configuration.path, "using command", command);
-
-  psexec(command);
-
-  console.debug("Signed", configuration.path);
-
-  rmSync(FilesCatalog);
-};
-
-function createCatalog(path) {
-  const catalogPath = join(__dirname, "_catalog");
-  writeFileSync(catalogPath, relative(__dirname, path));
-  return catalogPath;
-}
-
-function psexec(cmd) {
-  return execSync(cmd, {
+  console.debug("Signing", configuration.path, "with WINDNOTES_SIGN_COMMAND");
+  execSync(`${command} "${configuration.path}"`, {
     env: process.env,
-    stdio: "inherit",
-    shell: "pwsh"
+    stdio: "inherit"
   });
-}
+  console.debug("Signed", configuration.path);
+};

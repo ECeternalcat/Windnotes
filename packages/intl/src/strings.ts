@@ -82,6 +82,13 @@ export const strings = {
   aiApiKeyNote: () =>
     t`Leave empty to keep the stored key. The key is never written to your notes, backups, or sync files.`,
   aiRemoveApiKey: () => t`Remove stored API key`,
+  useNotesnookAccount: () => t`Use a Notesnook account`,
+  aiAsk: () => t`Ask about this note`,
+  aiApiKey: () => t`API key`,
+  aiEndpoint: () => t`Endpoint address`,
+  aiModel: () => t`Chat model`,
+  aiKeyStorageUnavailable: () =>
+    t`The API key cannot be stored securely on this device, so it was not saved.`,
   aiModelPlaceholder: () => t`Model id`,
   aiLoadModels: () => t`Load models`,
   aiTestConnection: () => t`Test connection`,

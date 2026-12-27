@@ -32,7 +32,7 @@ declare global {
   var IS_BETA: boolean;
   var APP_TITLE: string;
   var IS_THEME_BUILDER: boolean;
-  var __WINDNOTES_LOCAL_EDITION__?: boolean;
+  var __WINDNOTES_LOCAL_EDITION__: boolean | undefined;
   var hasNativeTitlebar: boolean;
 
   interface AuthenticationExtensionsClientInputs {

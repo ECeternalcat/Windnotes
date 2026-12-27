@@ -33,6 +33,7 @@ import {
   Legal,
   Loading,
   Notification,
+  Robot,
   PasswordAndAuth,
   Privacy,
   Pro,
@@ -78,6 +79,8 @@ import { ScopedThemeProvider } from "../../components/theme-provider";
 import { AppLockSettings } from "./app-lock-settings";
 import { BaseDialogProps, DialogManager } from "../../common/dialog-manager";
 import { ServersSettings } from "./servers-settings";
+import { AISettings } from "./ai-settings";
+import { isWindnotesLocalEdition } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { mdToHtml } from "../../utils/md";
 import { InboxSettings } from "./inbox-settings";
@@ -141,11 +144,23 @@ const sectionGroups: SectionGroup[] = [
         isHidden: () => !IS_DESKTOP_APP
       },
       {
+        key: "ai",
+        title: strings.aiSettings(),
+        icon: Robot,
+        isHidden: () => !IS_DESKTOP_APP
+      },
+      {
         key: "notifications",
         title: strings.notifications(),
         icon: Notification
       },
-      { key: "servers", title: strings.servers(), icon: Servers }
+      {
+        key: "servers",
+        title: strings.servers(),
+        icon: Servers,
+        // Notesnook service URLs only apply to the upstream hosted service.
+        isHidden: () => isWindnotesLocalEdition()
+      }
     ]
   },
   {
@@ -195,6 +210,7 @@ const SettingsGroups = [
   ...AboutSettings,
   ...SubscriptionSettings,
   ...ServersSettings,
+  ...AISettings,
   ...InboxSettings,
   ...NotesnookCircleSettings
 ];

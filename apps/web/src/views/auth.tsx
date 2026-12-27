@@ -49,6 +49,7 @@ import {
   AuthRoutes,
   isUnauthorizedRoute
 } from "../navigation/auth-routes";
+import { isWindnotesLocalEdition } from "@notesnook/common";
 
 type EmailFormData = {
   email: string;
@@ -330,8 +331,76 @@ function LoginPassword(props: BaseAuthComponentProps<"login:password">) {
   );
 }
 
+/**
+ * Windnotes local edition welcome: the app is usable without any account, so
+ * the upstream Notesnook sign-up form is only shown on request.
+ */
+function WindnotesWelcome(props: {
+  onContinue: () => void;
+  onAccount: () => void;
+  onLogin: () => void;
+}) {
+  return (
+    <Flex
+      sx={{
+        width: 450,
+        p: 25,
+        bg: "background",
+        borderRadius: "default",
+        border: "1px solid var(--border)",
+        boxShadow: "0px 0px 10px 0px #00000019",
+        flexDirection: "column"
+      }}
+    >
+      <Text variant={"heading"} sx={{ fontSize: 32 }}>
+        {strings.windnotesWelcome()}
+      </Text>
+      <Text
+        variant="body"
+        mt={2}
+        mb={2}
+        sx={{ fontSize: "title", color: "var(--paragraph-secondary)" }}
+      >
+        {strings.windnotesWelcomeDescription()}
+      </Text>
+      <Button
+        data-test-id="continue-offline"
+        type="button"
+        variant="accent"
+        sx={{ py: 2, mt: 3, fontSize: "subtitle" }}
+        onClick={props.onContinue}
+      >
+        {strings.continueOffline()}
+      </Button>
+      <Text
+        variant="subBody"
+        mt={4}
+        sx={{ fontSize: "subBody", textAlign: "center" }}
+      >
+        <Button variant="anchor" sx={{ textDecoration: "underline" }} onClick={props.onAccount}>
+          {strings.useNotesnookAccount()}
+        </Button>{" "}
+        &middot;{" "}
+        <Button variant="anchor" sx={{ textDecoration: "underline" }} onClick={props.onLogin}>
+          {strings.login()}
+        </Button>
+      </Text>
+    </Flex>
+  );
+}
+
 function Signup(props: BaseAuthComponentProps<"signup">) {
   const { navigate, canSkip = true, openURL } = props;
+  const [showAccount, setShowAccount] = useState(false);
+
+  if (isWindnotesLocalEdition() && !showAccount)
+    return (
+      <WindnotesWelcome
+        onContinue={() => openURL("/notes/", { authenticated: false })}
+        onAccount={() => setShowAccount(true)}
+        onLogin={() => navigate("login:email")}
+      />
+    );
 
   return (
     <AuthForm

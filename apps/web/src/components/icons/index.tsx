@@ -96,6 +96,7 @@ import {
   mdiDeleteForeverOutline,
   mdiTextBoxMultipleOutline,
   mdiRocketLaunchOutline,
+  mdiRobotOutline,
   mdiShareVariantOutline,
   mdiFormTextboxPassword,
   mdiBomb,
@@ -436,6 +437,7 @@ export const NotebookEdit = createIcon(mdiBookEditOutline);
 export const DeleteForver = createIcon(mdiDeleteForeverOutline);
 export const Monographs = createIcon(mdiTextBoxMultipleOutline);
 export const Rocket = createIcon(mdiRocketLaunchOutline);
+export const Robot = createIcon(mdiRobotOutline);
 export const Share = createIcon(mdiShareVariantOutline);
 export const Password = createIcon(mdiFormTextboxPassword);
 export const Destruct = createIcon(mdiBomb);

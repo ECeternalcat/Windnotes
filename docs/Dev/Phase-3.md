@@ -874,3 +874,11 @@ P3 的核心不是「AI 幫你寫」，而是建立一個可以被檢查、可�
 - 串流、notebook／tag 層級排除、Insights 頁、Weekly Reflection、Changed views、note-history 比較、Windows desktop 面板尚未實作。
 - 裝置上看到的 Phase 2 殘留已清除：側欄改為 Windnotes 圖示與名稱、使用者面板改連 Windnotes issue tracker、local edition 隱藏 `Publish`／伺服器 URL 設定／上游條款與隱私政策，About／Legal 文案不再寫 Notesnook。上游繼承字串在 zh-Hant／zh-Hans／ja 仍多為英文 fallback。
 - 修改過的筆記由背景 queue（`services/ai/index-queue.ts`）在解鎖且已啟用 vault 存取與 embedding model 時自動重新索引。
+
+### Windows desktop（2026-12-27）
+
+- 桌面依賴從未安裝是先前 bundle 阻礙的主因；安裝 `apps/desktop`、`apps/web`、`extensions/web-clipper` 依賴並建置 `@notesnook/streamable-fs` 後，Electron bundle 與 renderer 皆可建置，並產出首個 Windows x64 安裝檔與可攜版（未簽章）。
+- 桌面已接上 `@windnotes/ai`：Settings → AI（僅桌面）、筆記屬性面板的 AI 對話框與 `Exclude from AI`、API key 以 Electron `safeStorage` 加密後存入資料庫、與 Android 共用的 prompt／引用驗證／索引邏輯。目前入口是對話框而非設計中的側邊面板，也還沒有背景索引 queue。
+- 本機版首次啟動改為 Windnotes 歡迎畫面（`Continue offline` 為主要動作），上游帳號表單只在要求時顯示；視窗標題與首屏品牌改為 Windnotes。
+- Windows 程式碼簽章不再使用上游的 Azure Trusted Signing 帳號；未設定 `WINDNOTES_SIGN_COMMAND` 時為未簽章建置。arm64 打包需要 ARM64 建置工具。
+- 桌面尚未移植加密遠端同步（WebDAV／FTP／SFTP／FTPS）。

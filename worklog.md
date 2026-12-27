@@ -80,16 +80,27 @@ This file records implementation progress, design decisions, verification result
 - Cleared the Phase 2 leftovers seen on device: the side-menu header now shows the Windnotes logo and name, the user sheet links to the Windnotes issue tracker instead of upstream email support, and the local edition hides the Notesnook `Publish` action, server-URL configuration, and upstream Terms/Privacy entries; the About and Legal descriptions no longer say Notesnook.
 - Added a background index queue (`services/ai/index-queue.ts`): note and content changes are debounced and re-indexed only while the app is unlocked and the user has enabled vault access with an embedding model; failed items stay queued. It starts with the other app-level services.
 
+### Windows desktop: builds again, first AI integration
+
+- Resolved the desktop bundle blocker: `apps/desktop`, `apps/web` and `extensions/web-clipper` had never had their dependencies installed, and `@notesnook/streamable-fs` had never been built. After installing them (git dependencies allowed for that one command with `--ignore-scripts`) and building the missing packages, the desktop TypeScript build, the esbuild Electron bundle and the Vite renderer build (`build:desktop`) all succeed. Also fixed a syntax error in `apps/web/src/global.d.ts` left by the earlier local-edition flag (`var x?: boolean`).
+- Added the desktop AI integration on top of `@windnotes/ai`: `apps/web/src/services/ai/` (settings in the encrypted database, API key encrypted with Electron `safeStorage`, exclusion list, remote-provider disclosure through the confirm dialog, summarize/reflect/chat, semantic or keyword retrieval, local-only chat history, Markdown-to-tiptap conversion, insertion through the open editor session), an `AI` settings section (desktop only), an AI dialog opened from the note properties panel with source citations and copy/insert/create-note actions, and an `Exclude from AI` toggle.
+- Replaced the upstream sign-up page in the local edition with a Windnotes welcome (`Continue offline` as the primary action; the Notesnook account form is only shown on request), removed the upstream marketing panel, testimonials and server-instance footer, and set the window title to Windnotes. Notesnook server URL settings are hidden in the local edition.
+- Replaced the Windows code-signing hook: it invoked Streetwriters' Azure Trusted Signing account, which Windnotes must not use. Windnotes builds are unsigned unless `WINDNOTES_SIGN_COMMAND` provides a signing command.
+- Produced the first Windows x64 installer and portable build (`windnotes_win_x64.exe`, `windnotes_win_x64_portable.exe`, about 98 MB each) with the native modules rebuilt by the local Visual Studio toolchain, and smoke-tested the portable build in an isolated folder: the app starts into the Windnotes welcome screen.
+
 ### Known Phase 3 constraints
 
 - Android permits plain HTTP only for localhost-like hosts; LAN model servers need HTTPS, an on-device server, or port forwarding. Remote HTTPS providers are unaffected.
 - The background queue re-indexes changed notes after a short debounce; notes edited while the app is locked are picked up on the next change or manual "Update index".
-- Streaming, notebook/tag-level exclusion, the Insights page, Weekly Reflection, Changed views, note-history comparison, and the Windows desktop panel are pending; the desktop bundle is still blocked by unresolved workspace dependencies.
+- Streaming, notebook/tag-level exclusion, the Insights page, Weekly Reflection, Changed views and note-history comparison are pending.
+- Windows builds are unsigned (no Authenticode certificate); arm64 packaging needs the ARM64 build tools, which this machine lacks. The desktop AI entry is a dialog opened from the properties panel rather than the side panel described in the design, the desktop has no background index queue yet, and the encrypted remote-sync (WebDAV/FTP/SFTP/FTPS) feature has not been ported from Android.
+- Windows packaging is verified only up to the first screen and the AI/dialog code compiling; the desktop AI flow has not been exercised against a model.
 - Phase 2 leftovers still visible on device: "Notesnook" side-menu title, "Email support" in the user sheet, `Publish` shown in the local edition, and two Notesnook-branded About/Legal strings.
 
 ### Next implementation order
 
-1. Install the desktop dependencies so the Electron bundle builds, then integrate `@windnotes/ai` in the Windows renderer.
-2. Selected-notes picker regression, notebook/tag context, and richer citation anchors.
-3. Insights page, Weekly Reflection and note-history comparison (P3.1).
-4. Device regression of the remaining inherited upstream translations (many still fall back to English).
+1. Exercise the Windows AI dialog and settings against a model, move the entry to an editor side panel, and add the desktop index queue.
+2. Port encrypted remote sync to the desktop (WebDAV first; FTP/SFTP need Node transports).
+3. Selected-notes picker regression, notebook/tag context, and richer citation anchors.
+4. Insights page, Weekly Reflection and note-history comparison (P3.1).
+5. Device regression of the remaining inherited upstream translations (many still fall back to English).
